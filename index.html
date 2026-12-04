@@ -87,7 +87,8 @@ html{-webkit-tap-highlight-color:transparent}
 a,button,label,.row,.tabbar a,.nav a{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 .tabbar a:focus,.nav a:focus,.tabbar a:focus-visible{outline:none}
 .tabbar a:active .bubble,.tabbar a:active svg{transform:scale(.94);transition:transform .08s}
-.nav a[aria-current="page"]{background:var(--primary);color:var(--on-primary)}
+.nav{display:flex;flex-direction:column;gap:6px}
+.nav a[aria-current="page"]{background:var(--blue-soft);color:var(--action);font-weight:600;box-shadow:inset 3px 0 0 var(--action)}
 .nav svg{width:20px;height:20px;flex:none}
 .acct{margin-top:auto;padding:12px;border-radius:var(--r-md);background:var(--surface-2);font-size:.8rem;display:flex;flex-direction:column;gap:6px}
 .acct select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
@@ -196,8 +197,6 @@ main{min-width:0;padding-block:24px 48px;padding-left:max(16px,env(safe-area-ins
 
 /* scan hero */
 .btn-action{background:var(--action);color:var(--on-action)}
-.nav a.nav-scan{background:var(--action);color:var(--on-action)}
-@media (hover:hover){.nav a.nav-scan:hover{background:var(--action);color:var(--on-action);filter:brightness(1.08)}}
 .scan-hero{background:var(--action);color:var(--on-action);border-radius:var(--r-lg);padding:22px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
 .scan-hero h2{font-size:1.3rem}
 .scan-hero p{margin:6px 0 0;opacity:.7;font-size:.9rem;max-width:48ch}
@@ -481,6 +480,7 @@ button.row:disabled{opacity:.45;cursor:not-allowed}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 (function(){
 "use strict";
@@ -687,7 +687,7 @@ function toast(msg){const t=$("#toast"); t.textContent=msg; t.hidden=false; clea
 const NAV=[["dashboard","Dashboard",I.home],["log","Inspections",I.log],["scan","Scan",I.scan],["slings","Slings",I.sling],["profile","Profile",I.user]];
 function renderNav(route){
   const base=route.startsWith("sling-")||route.startsWith("edit-")||route==="add-sling"?"slings":route.startsWith("inspect-")?"log":route==="users"||route==="labels"?"profile":route;
-  $("#nav").innerHTML=NAV.map(([r,l,ic])=>`<a href="#${r}" ${r==="scan"?'class="nav-scan"':""} ${base===r?'aria-current="page"':""}>${ic}<span>${l}</span></a>`).join("");
+  $("#nav").innerHTML=NAV.map(([r,l,ic])=>`<a href="#${r}" ${base===r?'aria-current="page"':""}>${ic}<span>${l}</span></a>`).join("");
   $("#tabbar").innerHTML=NAV.map(([r,l,ic])=>r==="scan"
     ?`<a href="#scan" class="scan-tab" ${base===r?'aria-current="page"':""}><span class="bubble">${ic}</span><span>${l}</span></a>`
     :`<a href="#${r}" ${base===r?'aria-current="page"':""}>${ic}<span>${l}</span></a>`).join("");
@@ -1130,7 +1130,7 @@ const KEEP_CHARS={
   serial:[/[^A-Za-z0-9\-\/.]/g,30], serialB:[/[^A-Za-z0-9\-\/.]/g,30],
   mfr:[/[^A-Za-z0-9 &.,'\-]/g,40],
   loc:[/[<>]/g,40],
-  "new-user":[/[^A-Za-zÀ-ɏ .'\-]/g,40], "setup-name":[/[^A-Za-zÀ-ɏ .'\-]/g,40],
+  "new-user":[/[^A-Za-z\u00C0-\u024F .'\-]/g,40], "setup-name":[/[^A-Za-z\u00C0-\u024F .'\-]/g,40],
   "cam-uid":[/[^A-Za-z0-9-]/g,24]
 };
 function cleanInput(el,k){
@@ -1329,13 +1329,59 @@ const inPreview=()=>!!(window.claude&&window.claude.use)&&window.top!==window;
 async function saveLabelSheet(list){
   let dl=null; try{ dl=await window.claude.use("downloads"); }catch(e){}
   if(!dl){ toast("Printing works in the installed app. It isn't available in this preview."); return; }
+  // Prefer a real PDF; fall back to a printable page if PDF saving isn't accepted.
+  if(window.jspdf){ try{ const blob=labelsPdf(list); await dl.save({filename:pdfName(list),data:blob}); toast("PDF saved. Open it and use Share › Print."); return; }catch(err){ if(err&&err.code==="declined") return; } }
   const name=list.length===1?`label-${list[0].uid}.html`:`labels-${list.length}.html`;
   try{ await dl.save({filename:name,data:printableSheet(list,true)}); toast("Saved. Open the file and it goes straight to print."); }
   catch(err){ if(err&&err.code==="declined") return; toast("Saving isn't available here. Print from the installed app."); }
 }
+/* Real PDF of the labels (letter page, 3.5 x 1.25 in labels, two across, 0.5 in apart, dashed cut lines).
+   Codes are drawn as vector shapes so they print sharp at any size. */
+const isAppleTouch=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function labelsPdf(list){
+  const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:"in",format:"letter",compress:true});
+  const W=3.5,H=1.25,GAP=0.5,M=0.5,PAD=0.1,PER=12;
+  list.forEach((s,i)=>{
+    if(i&&i%PER===0) doc.addPage();
+    const k=i%PER, x=M+(k%2)*(W+GAP), y=M+Math.floor(k/2)*(H+GAP);
+    doc.setLineWidth(0.01); doc.setDrawColor(140); doc.setLineDashPattern([0.05,0.035],0); doc.rect(x,y,W,H); doc.setLineDashPattern([],0);
+    doc.setDrawColor(0); doc.setFillColor(0);
+    let rx=x+PAD;
+    if(labelMode!=="c128"){
+      const q=qrcode(0,"M"); q.addData(s.uid); q.make(); const n=q.getModuleCount(), size=1.03, cell=size/n, qx=x+PAD, qy=y+(H-size)/2;
+      for(let r=0;r<n;r++){ let c=0; while(c<n){ if(q.isDark(r,c)){ let e=c; while(e+1<n&&q.isDark(r,e+1)) e++; doc.rect(qx+c*cell,qy+r*cell,(e-c+1)*cell+0.003,cell+0.003,"F"); c=e+1; } else c++; } }
+      rx=qx+size+0.12;
+    }
+    const rw=x+W-PAD-rx, top=y+PAD;
+    doc.setFont("courier","bold"); doc.setFontSize(12); doc.setTextColor(0); doc.text(s.uid,rx,top+0.15);
+    const wl="WLL "+fmtLb(s.wll); doc.setFont("courier","normal"); doc.setFontSize(7.5);
+    const tw=doc.getTextWidth(wl), bx=x+W-PAD-tw-0.08; doc.setLineWidth(0.012); doc.rect(bx,top+0.02,tw+0.08,0.15); doc.text(wl,bx+0.04,top+0.13);
+    if(labelMode!=="qr"){
+      const enc={}; JsBarcode(enc,s.uid,{format:"CODE128"});
+      const bits=(enc.encodings||[]).map(e=>e.data).join(""); const mw=rw/bits.length, by=top+0.27, bh=0.46;
+      let c=0; while(c<bits.length){ if(bits[c]==="1"){ let e=c; while(e+1<bits.length&&bits[e+1]==="1") e++; doc.rect(rx+c*mw,by,(e-c+1)*mw,bh,"F"); c=e+1; } else c++; }
+    }
+    doc.setFont("helvetica","normal"); doc.setFontSize(6.5); doc.setTextColor(60);
+    let nm=titleOf(s); if(doc.getTextWidth(nm)>rw){ while(nm.length>3&&doc.getTextWidth(nm+"...")>rw) nm=nm.slice(0,-1); nm=nm.trimEnd()+"..."; }
+    doc.text(nm,rx,y+H-PAD-0.01);
+  });
+  return doc.output("blob");
+}
+function pdfName(list){ return list.length===1?`label-${list[0].uid}.pdf`:list.length===2&&list[0].pair&&list[0].pair===list[1].pair?`labels-${list[0].uid.replace(/-A$/,"")}-pair.pdf`:`sling-labels-${list.length}.pdf`; }
 function printLabels(list){
   list=list.filter(Boolean); if(!list.length) return;
   if(inPreview()){ saveLabelSheet(list); return; }
+  // iPad / iPhone: hand a real PDF to the share sheet (Print, Save to Files, AirDrop, Mail...).
+  if(isAppleTouch()&&window.jspdf&&window.JsBarcode&&window.qrcode){
+    let blob; try{ blob=labelsPdf(list); }catch(e){ blob=null; }
+    if(blob){
+      const file=new File([blob],pdfName(list),{type:"application/pdf"});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        navigator.share({files:[file],title:file.name}).catch(err=>{ if(err&&err.name!=="AbortError") openPdf(blob); });
+      } else openPdf(blob);
+      return;
+    }
+  }
   let pa=$("#print-area"); if(pa) pa.remove();
   pa=document.createElement("div"); pa.id="print-area";
   pa.innerHTML=`<div class="pl-grid">${list.map(s=>`<div class="pl">${labelMode!=="c128"?`<div class="pl-q">${qrSvg(s.uid)}</div>`:""}
@@ -1346,6 +1392,11 @@ function printLabels(list){
   const done=()=>{ document.title=t; window.removeEventListener("afterprint",done); };
   window.addEventListener("afterprint",done);
   try{ window.print(); }catch(e){ toast("Printing isn't available here."); done(); }
+}
+function openPdf(blob){
+  const url=URL.createObjectURL(blob); const w=window.open(url,"_blank");
+  if(!w) location.href=url; else toast("Opened the PDF. Use the Share button to print.");
+  setTimeout(()=>URL.revokeObjectURL(url),120000);
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest&&e.target.closest("[data-print]"); if(!b) return;
