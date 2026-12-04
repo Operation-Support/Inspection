@@ -1,0 +1,1550 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Inspections</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Inspections">
+</head>
+<body>
+
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: tablet-first app shell. Left nav rail on wide screens, bottom tab bar on narrow ones. Theme from the user's FlutterFlow design. */
+:root{
+  --primary:#1A1A1A; --on-primary:#FFFFFF;
+  --secondary:#7C9CB4; --secondary-soft:#E8EEF3;
+  --accent:#C4836A; --accent-soft:#F6ECE7;
+  --bg:#F5F5F5; --surface:#FFFFFF; --surface-2:#FAFAFA;
+  --fg:#1A1A1A; --fg-2:#757575; --hint:#AFAFAF; --line:#E6E6E6;
+  --ok:#4A6741; --ok-soft:#E9EFE7;
+  --blue:#2F6497; --blue-soft:#E3EDF7;
+  --err:#B00020; --err-soft:#F8E6E9;
+  --font-display:"Sora",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --r-sm:6px; --r-md:10px; --r-lg:14px;
+  --action:#1F6FB2; --on-action:#FFFFFF;
+}
+:root[data-theme="dark"]{--action:#2F80C8}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--action:#2F80C8}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --primary:#F2F2F2; --on-primary:#141414;
+  --secondary:#93B1C8; --secondary-soft:#1F2A33;
+  --accent:#D69A82; --accent-soft:#33241E;
+  --bg:#111111; --surface:#1B1B1B; --surface-2:#202020;
+  --fg:#EDEDED; --fg-2:#A3A3A3; --hint:#6E6E6E; --line:#2C2C2C;
+  --ok:#8DB381; --ok-soft:#1E2A1C;
+  --blue:#7FB0E0; --blue-soft:#18263A;
+  --err:#FF6B81; --err-soft:#3A1A20; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --primary:#F2F2F2; --on-primary:#141414;
+  --secondary:#93B1C8; --secondary-soft:#1F2A33;
+  --accent:#D69A82; --accent-soft:#33241E;
+  --bg:#111111; --surface:#1B1B1B; --surface-2:#202020;
+  --fg:#EDEDED; --fg-2:#A3A3A3; --hint:#6E6E6E; --line:#2C2C2C;
+  --ok:#8DB381; --ok-soft:#1E2A1C;
+  --blue:#7FB0E0; --blue-soft:#18263A;
+  --err:#FF6B81; --err-soft:#3A1A20; color-scheme:dark;}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:1.6rem;font-weight:600}
+h2{font-size:1.05rem;font-weight:600}
+h3{font-size:.95rem;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--secondary);outline-offset:2px}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--fg-2)}
+.small{font-size:.82rem}
+.eyebrow{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--fg-2)}
+
+/* shell */
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100%}
+.rail{position:sticky;top:0;height:100vh;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;padding:20px 14px;padding-left:max(14px,env(safe-area-inset-left,0px))}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.brand-mark{width:34px;height:34px;border-radius:8px;display:block;flex:none}.brand-mark .app-icon{width:100%;height:100%;display:block}.brand-mark{box-shadow:0 0 0 1px var(--line)}
+.brand b{font-family:var(--font-display);font-size:1.05rem}
+.nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--r-md);color:var(--fg-2);text-decoration:none;font-weight:500}
+.nav a:hover{background:var(--surface-2);color:var(--fg)}
+.nav a[aria-current="page"]{background:var(--primary);color:var(--on-primary)}
+.nav svg{width:20px;height:20px;flex:none}
+.acct{margin-top:auto;padding:12px;border-radius:var(--r-md);background:var(--surface-2);font-size:.8rem;display:flex;flex-direction:column;gap:6px}
+.acct select{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
+.acct .eyebrow{margin-top:6px}
+main{min-width:0;padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.tabbar{display:none}
+.mobile-only{display:none}
+.demo-note{display:flex;gap:8px;align-items:center;font-size:.8rem;color:var(--fg-2)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}
+
+@media (max-width:700px), (orientation:portrait) and (max-width:1180px){
+  .app{grid-template-columns:1fr}
+  .rail{display:none}
+  .mobile-only{display:flex}
+  main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--fg-2);text-decoration:none;font-size:.68rem;font-weight:500}
+  .tabbar a[aria-current="page"]{color:var(--fg)}
+  .tabbar svg{width:22px;height:22px}
+  .tabbar .scan-tab span.bubble{width:46px;height:46px;margin-top:-22px;border-radius:50%;background:var(--action);color:var(--on-action);display:grid;place-items:center;box-shadow:0 4px 14px rgba(31,111,178,.35)}
+}
+
+@media (orientation:portrait) and (min-width:701px) and (max-width:1180px){
+  .tabbar a{font-size:.8rem;padding:8px 0}
+  .tabbar svg{width:26px;height:26px}
+  .tabbar .scan-tab span.bubble{width:56px;height:56px;margin-top:-28px}
+  main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+}
+
+/* live camera scanner */
+.cam{position:fixed;inset:0;z-index:60;background:#000;color:#fff;display:flex;flex-direction:column}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam-top,.cam-bottom{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 14px max(16px,env(safe-area-inset-left,0px));background:linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,0))}
+.cam-top b{font-family:var(--font-display);font-size:1.05rem;flex:1}
+.cam-bottom{margin-top:auto;flex-direction:column;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.7))}
+.cam-btn{min-height:44px;min-width:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);color:#fff;font-weight:600;font-size:.9rem;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.cam-btn[aria-pressed="true"]{background:#fff;color:#000}
+.cam-frame{position:absolute;z-index:1;left:50%;top:50%;width:min(72vw,72vh,520px);aspect-ratio:1.6;transform:translate(-50%,-50%);border-radius:16px;box-shadow:0 0 0 100vmax rgba(0,0,0,.38);outline:3px solid #fff;outline-offset:-3px}
+.cam-frame::after{content:"";position:absolute;left:8%;right:8%;top:50%;height:2px;background:rgba(255,255,255,.85);animation:scanline 1.8s ease-in-out infinite alternate}
+@keyframes scanline{from{transform:translateY(-38%)}to{transform:translateY(38%)}}
+.cam.found .cam-frame{outline-color:#7ad67a}
+.cam-stage{position:absolute;inset:0}
+.cam-msg{font-size:.95rem;text-align:center;max-width:480px;line-height:1.45;margin:0;min-height:1.4em}
+.cam-msg.err{color:#ffc2c2;font-weight:600}
+.cam-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.cam-btn.solid{background:#fff;color:#000;border-color:#fff}
+.cam-type{display:flex;gap:8px;width:min(100%,460px)}
+.cam-type input{flex:1;min-width:0;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.45);color:#fff;font:600 1rem var(--font-mono,monospace);text-transform:uppercase}
+.cam-type input::placeholder{color:rgba(255,255,255,.6);text-transform:none;font-family:var(--font-body,inherit);font-weight:400}
+.cam-hint{margin:0;font-size:.78rem;opacity:.7;text-align:center}
+.cam.nocam .cam-bottom{margin-top:auto;margin-bottom:auto;background:none}
+.cam.nocam [data-cam="photo"]{background:#fff;color:#000;border-color:#fff}
+@media (prefers-reduced-motion:reduce){.cam-frame::after{animation:none}}
+/* empty states + onboarding */
+.empty-state{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:44px 20px;background:var(--surface);border:1px dashed var(--line);border-radius:var(--r-md)}
+.empty-state .es-ico{width:56px;height:56px;border-radius:50%;background:var(--surface-2);color:var(--fg);display:grid;place-items:center;margin-bottom:6px}
+.empty-state .es-ico svg{width:26px;height:26px}
+.empty-state h3{margin:0;font-family:var(--font-display);font-size:1.1rem}
+.empty-state p{margin:0 0 10px;color:var(--fg-2);font-size:.9rem;max-width:380px;line-height:1.45}
+.steps{display:flex;flex-direction:column}
+.step{display:flex;align-items:center;gap:14px;padding:14px 4px;border-top:1px solid var(--line);color:var(--fg);text-decoration:none}
+.step:first-child{border-top:0}
+.step .num{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:600;font-size:.85rem;flex:none}
+.step.done .num{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.step .row-main{flex:1;min-width:0}
+.step.done .row-title{text-decoration:line-through;color:var(--fg-2)}
+.danger-zone{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+
+/* page header */
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.page-head p{margin:4px 0 0}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--fg-2);text-decoration:none;font-size:.85rem;margin-bottom:8px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:8px;border:1px solid transparent;font-weight:600;font-size:.9rem;text-decoration:none;white-space:nowrap}
+.btn svg{width:18px;height:18px}
+.btn-primary{background:var(--primary);color:var(--on-primary)}
+.btn-primary:disabled{opacity:.35;cursor:not-allowed}
+.btn-ghost{background:var(--surface);border-color:var(--line);color:var(--fg)}
+.btn-danger{background:var(--err);color:#fff}
+.btn-return{background:var(--accent);color:#fff}
+.btn-lg{min-height:52px;padding:0 26px;font-size:1rem}
+.linkbtn{background:none;border:0;padding:0;color:var(--fg-2);font-size:.8rem;font-weight:500;text-decoration:underline;text-underline-offset:3px;text-align:left}
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.card-head a{font-size:.8rem;color:var(--fg-2);text-decoration:none;font-weight:500}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+@media (max-width:760px){.grid-2{grid-template-columns:1fr}}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:6px}
+.stat .n{font-family:var(--font-display);font-size:1.7rem;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}
+.stat .eyebrow{display:flex;align-items:center;gap:6px}
+
+/* scan hero */
+.btn-action{background:var(--action);color:var(--on-action)}
+.nav a.nav-scan{background:var(--action);color:var(--on-action)}
+.nav a.nav-scan:hover{background:var(--action);color:var(--on-action);filter:brightness(1.08)}
+.scan-hero{background:var(--action);color:var(--on-action);border-radius:var(--r-lg);padding:22px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+.scan-hero h2{font-size:1.3rem}
+.scan-hero p{margin:6px 0 0;opacity:.7;font-size:.9rem;max-width:48ch}
+.scan-hero p{opacity:.85}
+.scan-hero .btn{background:#fff;color:var(--action)}
+@media (max-width:640px){.scan-hero{grid-template-columns:1fr}}
+
+/* list rows */
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px 12px 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);text-decoration:none;color:inherit;overflow:hidden}
+.row:hover{border-color:var(--hint)}
+.row .bar{align-self:stretch;margin-left:-1px;border-radius:0 3px 3px 0;background:var(--line)}
+.bar.t-err{background:var(--err)} .bar.t-warn{background:var(--accent)} .bar.t-info{background:var(--secondary)} .bar.t-ok{background:var(--ok)} .bar.t-neutral{background:var(--hint)} .bar.t-inuse{background:var(--ok)} .bar.t-svc{background:var(--blue)}
+.row-main{min-width:0;display:flex;flex-direction:column;gap:3px}
+.row-title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-sub{font-size:.8rem;color:var(--fg-2);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row-end{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.chev{width:16px;height:16px;color:var(--hint)}
+.empty{padding:18px;text-align:center;color:var(--fg-2);font-size:.875rem;border:1px dashed var(--line);border-radius:var(--r-md)}
+
+/* pills */
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:.68rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.t-ok.pill{background:var(--ok-soft);color:var(--ok)}
+.t-err.pill{background:var(--err-soft);color:var(--err)}
+.t-err-solid.pill{background:var(--err);color:#fff}
+.t-warn.pill{background:var(--accent-soft);color:var(--accent)}
+.t-info.pill{background:var(--secondary-soft);color:var(--secondary)}
+.t-inuse.pill{background:var(--ok);color:#fff}
+.t-svc.pill{background:var(--blue-soft);color:var(--blue)}
+.t-neutral.pill{background:var(--surface-2);color:var(--fg-2);border:1px solid var(--line)}
+.pair{font-family:var(--font-mono);font-size:.7rem;padding:2px 7px;border-radius:5px;border:1px solid var(--line);color:var(--fg-2)}
+.pair b{color:var(--fg)}
+.who{color:var(--fg);font-weight:600}
+
+/* filters / search */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search{flex:1 1 240px;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:0 14px;min-height:44px}
+.search input{border:0;background:none;outline:none;flex:1;min-width:0}
+.search svg{width:18px;height:18px;color:var(--hint)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-size:.82rem;font-weight:500;color:var(--fg-2)}
+.chip[aria-pressed="true"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.chip .d{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.chip[data-f="inuse"] .d{background:var(--ok)} .chip[data-f="attention"] .d{background:var(--accent)} .chip[data-f="inservice"] .d{background:var(--blue)} .chip[data-f="removed"] .d{background:var(--err)}
+#sling-chips .chip[data-f="inuse"][aria-pressed="true"]{background:var(--ok);border-color:var(--ok);color:#fff}
+#sling-chips .chip[data-f="attention"][aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+#sling-chips .chip[data-f="inservice"][aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+#sling-chips .chip[data-f="removed"][aria-pressed="true"]{background:var(--err);border-color:var(--err);color:#fff}
+.chip[aria-pressed="true"] .d{background:#fff}
+.desc-preview{font-family:var(--font-mono);font-weight:600;font-size:.9rem;padding:12px 14px;border-radius:var(--r-md);background:var(--surface-2);border:1px dashed var(--line);min-height:46px;overflow-wrap:anywhere}
+.field .hint{font-size:.74rem;color:var(--fg-2)}
+.chip .c{font-variant-numeric:tabular-nums;opacity:.7;margin-left:4px}
+
+/* forms */
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:.78rem;font-weight:600;color:var(--fg-2)}
+.field input,.field select{height:56px;min-height:56px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-md);background-color:var(--surface-2);width:100%;max-width:100%;min-width:0;display:block;font-size:1rem;line-height:1.2}
+.field select,.field input[type="date"]{-webkit-appearance:none;appearance:none}
+.field select{padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:18px}
+.field input[type="date"]::-webkit-date-and-time-value{text-align:left;margin:0}
+.field input[type="date"]::-webkit-calendar-picker-indicator{opacity:.6}
+.field input:disabled{opacity:.7}
+.field input:focus{border-color:var(--secondary)}
+.field .err{color:var(--err);font-size:.78rem}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.form-grid .span2{grid-column:1/-1}
+@media (max-width:560px){.form-grid{grid-template-columns:1fr}}
+#tabbar:empty{display:none!important}
+.form-grid.comm-grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px 20px}
+.check-line{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2)}
+.check-line input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--primary)}
+
+/* scan page */
+.scan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.scan-grid{grid-template-columns:1fr}}
+.scan-opt{display:flex;flex-direction:column;gap:12px}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center}
+.ico svg{width:22px;height:22px}
+.uid-input{display:flex;gap:8px}
+.uid-input input{flex:1;min-width:0;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2);font-family:var(--font-mono);font-size:1rem;text-transform:uppercase}
+.listening{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--ok)}
+.listening i{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.listening i{animation:none}}
+.scan-result{border-radius:var(--r-md);padding:12px 14px;font-size:.875rem}
+.scan-result.err{background:var(--err-soft);color:var(--err)}
+.scan-result.busy{background:var(--surface-2);color:var(--fg-2)}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.quick button{font-family:var(--font-mono);font-size:.78rem;padding:7px 10px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--surface)}
+
+/* detail */
+.detail-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.uid-line{display:flex;align-items:center;gap:8px;position:relative}
+.uid-big{font-family:var(--font-mono);font-size:1.05rem;font-weight:600;letter-spacing:.02em}
+.info-btn{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--fg-2);padding:0}
+.info-btn svg{width:16px;height:16px}
+.info-btn[aria-expanded="true"]{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+.popover{position:absolute;top:36px;left:0;z-index:15;width:min(300px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:0 10px 30px rgba(0,0,0,.12);padding:14px;display:flex;flex-direction:column;gap:10px}
+.popover dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:.85rem}
+.popover dt{color:var(--fg-2)}
+.popover dd{margin:0;font-weight:600}
+.specs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+@media (max-width:560px){.specs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.spec{background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.spec b{font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.banner{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:var(--r-md);font-size:.9rem}
+.banner svg{width:20px;height:20px;flex:none;margin-top:1px}
+.banner.err{background:var(--err-soft);color:var(--err)}
+.banner.info{background:var(--secondary-soft);color:var(--fg)}
+.banner.warn{background:var(--accent-soft);color:var(--fg)}
+.inuse{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px;border-radius:var(--r-lg);background:var(--ok-soft);border:1px solid var(--ok)}
+.inuse.long{background:var(--accent-soft);border-color:var(--accent)}
+.inuse .ico{background:var(--surface);border-color:transparent}
+.inuse .user{font-family:var(--font-display);font-size:1.25rem;font-weight:600}
+.inuse .clock{font-family:var(--font-mono);font-size:1.6rem;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;line-height:1.1}
+@media (max-width:560px){.inuse{grid-template-columns:1fr}.inuse .clock{text-align:left}}
+.timeline{display:flex;flex-direction:column}
+.tl{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;padding-bottom:16px;position:relative}
+.tl:not(:last-child)::before{content:"";position:absolute;left:9px;top:20px;bottom:0;width:2px;background:var(--line)}
+.tl .node{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);background:var(--surface)}
+.tl .node.t-ok{border-color:var(--ok)} .tl .node.t-err{border-color:var(--err);background:var(--err)} .tl .node.t-info{border-color:var(--secondary)} .tl .node.t-warn{border-color:var(--accent);background:var(--accent)}
+.tl-body{display:flex;flex-direction:column;gap:3px}
+.tl-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* start sheet */
+.start-sheet{display:flex;flex-direction:column;gap:14px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg button{padding:12px 10px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--surface);text-align:left;display:flex;flex-direction:column;gap:2px}
+.seg button small{color:var(--fg-2);font-size:.75rem}
+.seg button[aria-pressed="true"]{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+.seg button.rec{border-color:var(--accent);background:var(--accent-soft)}
+.seg button.rec[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--accent)}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.seg .tagrec{font-size:.62rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--accent)}
+@media (max-width:520px){.seg{grid-template-columns:1fr}}
+
+/* inspection */
+.progress{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--err);transition:width .25s}
+.progress.done i{background:var(--ok)}
+.check{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.check:last-child{border-bottom:0}
+.check p{margin:2px 0 0;font-size:.8rem;color:var(--fg-2)}
+.pf{display:flex;gap:6px}
+.pf button{min-width:64px;min-height:44px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:.82rem;color:var(--fg-2)}
+.pf button[aria-pressed="true"][data-v="pass"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.pf button[aria-pressed="true"][data-v="fail"]{background:var(--err);border-color:var(--err);color:#fff}
+.pf button[aria-pressed="true"][data-v="na"]{background:var(--fg-2);border-color:var(--fg-2);color:var(--surface)}
+@media (max-width:560px){.check{grid-template-columns:1fr}.pf button{flex:1}}
+textarea{width:100%;min-height:88px;padding:12px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2);resize:vertical}
+.sticky-actions{position:sticky;bottom:0;background:var(--bg);padding-block:12px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--line)}
+@media (max-width:700px), (orientation:portrait) and (max-width:1180px){.sticky-actions{bottom:calc(70px + env(safe-area-inset-bottom,0px))}}
+.timer{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.people{display:flex;gap:24px;flex-wrap:wrap}
+.people .user{font-family:var(--font-display);font-size:1.15rem;font-weight:600}
+
+/* stepper */
+.stepper{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stepper div{display:flex;flex-direction:column;gap:6px;font-size:.78rem;color:var(--fg-2);font-weight:500}
+.stepper div::before{content:"";height:4px;border-radius:99px;background:var(--line)}
+.stepper div.on{color:var(--fg)}
+.stepper div.on::before{background:var(--primary)}
+.review{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:.9rem}
+.review dt{color:var(--fg-2)}
+.review dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.uid-preview{display:flex;gap:8px;flex-wrap:wrap}
+.uid-preview span{font-family:var(--font-mono);font-weight:600;padding:8px 12px;border-radius:var(--r-sm);background:var(--surface-2);border:1px solid var(--line)}
+
+/* labels */
+.labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.label{background:#fff;color:#1A1A1A;border:1px solid #DADADA;border-radius:var(--r-md);padding:14px;display:flex;flex-direction:column;gap:10px}
+.label-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.label .lname{font-size:.78rem;color:#555;line-height:1.3}
+.label .luid{font-family:var(--font-mono);font-weight:600;font-size:1rem;color:#1A1A1A}
+.label .codes{display:flex;gap:12px;align-items:center}
+.label .qr svg{width:88px;height:88px;display:block}
+.label .c128{flex:1;min-width:0}
+.label .c128 svg{width:100%;height:56px;display:block}
+.label .wll{font-family:var(--font-mono);font-size:.72rem;color:#1A1A1A;border:1px solid #1A1A1A;border-radius:4px;padding:2px 6px;white-space:nowrap}
+
+/* table */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.85rem;min-width:720px}
+th{text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--fg-2);font-weight:600;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+td{padding:11px 14px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+td a{color:inherit;font-weight:600}
+
+/* toast */
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--primary);color:var(--on-primary);padding:12px 18px;border-radius:8px;font-size:.88rem;font-weight:500;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:calc(100% - 32px)}
+@media (max-width:700px), (orientation:portrait) and (max-width:1180px){.toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
+/* profile + users */
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-family:var(--font-display);font-weight:600;font-size:.8rem;flex:none}
+.avatar.lg{width:56px;height:56px;font-size:1.1rem}
+.me-chip{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;border-radius:var(--r-md);background:var(--surface-2);text-decoration:none;color:inherit;font-size:.85rem}
+.me-chip span:last-child{display:flex;flex-direction:column;min-width:0}
+.me-chip small{color:var(--fg-2)}
+.profile-head{display:flex;gap:16px;align-items:center}
+.menu .row,.user-row{grid-template-columns:auto minmax(0,1fr) auto;padding:12px 14px;border:0;border-radius:0;background:transparent}
+.rows.menu,.card>.rows{gap:0}
+.card>.rows>.row+.row{border-top:1px solid var(--line)}
+.menu .row:hover{background:var(--surface-2)}
+.menu .ico{width:38px;height:38px;border-radius:10px}
+.menu .ico svg{width:20px;height:20px}
+button.row{width:100%;font:inherit;text-align:left;color:inherit;cursor:pointer}
+button.row:disabled{opacity:.45;cursor:not-allowed}
+.row.danger .row-title,.row.danger .ico{color:var(--err)}
+.icon-btn{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg-2);display:grid;place-items:center;padding:0;flex:none}
+.icon-btn svg{width:18px;height:18px}
+.role-sel{min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--fg)}
+@media (max-width:560px){#user-form{grid-template-columns:1fr!important}}
+/* bottom sheet */
+.sheet-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:40;animation:fade .18s ease-out}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;margin:0 auto;width:min(620px,100%);max-height:88vh;overflow-y:auto;background:var(--surface);border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);padding:8px 20px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:18px;animation:slideup .24s cubic-bezier(.2,.8,.2,1)}
+.sheet-grip{width:44px;height:5px;border-radius:99px;background:var(--line);margin:4px auto 0;cursor:pointer}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sheet-sec{display:flex;flex-direction:column;gap:10px}
+.sheet-sec-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sheet .rows.menu{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+.sheet .rows.menu>.row+.row{border-top:1px solid var(--line)}
+@keyframes slideup{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheet,.sheet-backdrop{animation:none}}
+.confirm{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-radius:var(--r-md);background:var(--err-soft);font-size:.88rem}
+</style>
+
+<div class="app">
+  <aside class="rail" aria-label="Main navigation">
+    <div class="brand"><span class="brand-mark"><svg class="app-icon" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#111111"/><g transform="translate(-4 0)"><path d="M50 43 L27 63 M50 43 L75 64" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/><rect x="42" y="10" width="16" height="4.5" rx="2.25" fill="#ffffff"/><rect x="48.5" y="13" width="3" height="5" fill="#ffffff"/><circle cx="50" cy="22" r="5.5" fill="#ffffff"/><path d="M50 26 V33 a5 5 0 1 1 -5 5" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/><polygon points="27,63 50,56 75,64 52,71" fill="#ffffff"/><polygon points="27,63 52,71 52,87 27,79" fill="#d4d4d4"/><polygon points="52,71 75,64 75,80 52,87" fill="#a3a3a3"/></g><circle cx="76" cy="76" r="13" fill="#ffffff" stroke="#111111" stroke-width="3"/><path d="M70 76.5 l4.2 4.2 l8 -8.4" fill="none" stroke="#111111" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Inspections</b></div>
+    <nav class="nav" id="nav"></nav>
+    <div id="acct-rail" style="margin-top:auto"></div>
+  </aside>
+  <main><div class="wrap" id="view"></div></main>
+  <nav class="tabbar" id="tabbar" aria-label="Main navigation"></nav>
+</div>
+<div class="toast" id="toast" hidden></div>
+<input type="file" id="cam-input" accept="image/*" hidden>
+<datalist id="people"></datalist>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script>
+(function(){
+"use strict";
+const MIN=60e3, HOUR=36e5, DAY=864e5;
+const PERIODIC_DAYS=30, DUE_SOON_DAYS=7, LONG_USE_HOURS=24;
+const STORE_KEY="inspections-data-v1";
+const ROLES={admin:"Admin",inspector:"Inspector",user:"User"};
+// First run: one admin, no slings, no records.
+const freshState=()=>({slings:[],inspections:[],nextId:1,inspector:"",users:[]});
+
+/* ---------- icons ---------- */
+const I={
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+  scan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>',
+  sling:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v6a6 6 0 0 0 12 0V4"/><path d="M4 4h4M16 4h4"/></svg>',
+  log:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
+  tag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h7v-3M17.5 17.5h.01"/></svg>',
+  camera:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  keyboard:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+  back:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>',
+  alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>',
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',
+  ret:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.5.8 2.5 2.6 3 5.2"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>',
+  download:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>'
+};
+
+/* ---------- checklists (based on ASME B30.9 removal criteria) ---------- */
+const CHECKS={
+  synthetic:[
+    ["tag","ID tag present and legible","Manufacturer, rated load, material and length readable"],
+    ["cuts","No cuts, tears, holes or snags",""],
+    ["abrasion","No excessive abrasion or wear",""],
+    ["heat","No melting, charring or weld spatter",""],
+    ["chem","No acid or caustic burns",""],
+    ["stitch","Stitching intact","No broken or worn load-bearing stitches"],
+    ["core","Red warning yarn not exposed","Round slings: core yarns not visible"],
+    ["knots","No knots in any part of the sling",""],
+    ["fittings","Fittings free of pitting, corrosion or distortion",""],
+    ["uv","No UV damage or discoloration","Fading, brittle or stiff areas"]
+  ],
+  wire:[
+    ["tag","ID tag present and legible",""],
+    ["broken","Broken wires within limits","Max 10 random in one lay, or 5 in one strand"],
+    ["kink","No kinking, crushing or birdcaging",""],
+    ["wear","Outside wire wear under 1/3 diameter",""],
+    ["corr","No severe corrosion",""],
+    ["heat","No heat damage",""],
+    ["ends","End fittings and splices intact","No pulled, cracked or worn ferrules"],
+    ["hooks","Hooks not opened or twisted, latches work",""]
+  ],
+  chain:[
+    ["tag","ID tag present and legible",""],
+    ["stretch","No stretched links","Within manufacturer reach limits"],
+    ["nicks","No nicks, gouges or cracks",""],
+    ["bent","No bent, twisted or distorted links",""],
+    ["wear","Link wear within limits",""],
+    ["corr","No severe corrosion or pitting",""],
+    ["heat","No heat damage or weld spatter",""],
+    ["hooks","Hooks not opened or twisted, latches work",""]
+  ]
+};
+const FAMILIES={synthetic:"Synthetic (web or round)",wire:"Wire rope",chain:"Alloy chain"};
+const KINDS={
+  "pre-use":{label:"Pre-use",hint:"Check out to a user"},
+  "return":{label:"Return",hint:"Check back in"},
+  "periodic":{label:"Periodic",hint:`Full check, every ${PERIODIC_DAYS} days`}
+};
+
+/* ---------- capacities + descriptions ---------- */
+// Choke = 80% of vertical (75% for wire rope), basket = 200% of vertical, unless entered from the tag.
+const CHOKE_F={synthetic:0.8,wire:0.75,chain:0.8};
+const calcChoke=(wll,family)=>Math.round((+wll||0)*(CHOKE_F[family]||0.8)/10)*10;
+const calcBasket=wll=>(+wll||0)*2;
+const chokeOf=s=>s.choke||calcChoke(s.wll,s.family);
+const basketOf=s=>s.basket||calcBasket(s.wll);
+const KINDS_ADD={web:{label:"Web sling",family:"synthetic"},round:{label:"Round sling",family:"synthetic"},wire:{label:"Wire rope",family:"wire"},chain:{label:"Alloy chain",family:"chain"}};
+const WEB_TYPES={"1":"TRIANGLE & CHOKER","2":"TRIANGLE & TRIANGLE","3":"EYE & EYE","4":"TWISTED EYE & EYE","5":"ENDLESS","6":"REVERSED EYE"};
+// Standard polyester round sling colour codes → vertical capacity (lb)
+const ROUND_COLORS={Purple:2600,Green:5300,Yellow:8400,Tan:10600,Red:13200,White:16800,Blue:21200,Grey:25000,Brown:31000,Olive:40000,Black:53000};
+const WEB_COLORS=["Blue","Yellow","Green","Purple","Orange","Red","Black","Grey","Natural"];
+const CHAIN_CONFIGS=["SOS","SOG","DOS","DOG","TOS","TOG","QOS","QOG","SSS"];
+const WIRE_ENDS=["EYE & EYE","THIMBLE & THIMBLE","EYE & THIMBLE","ENDLESS GROMMET"];
+const up=v=>String(v==null?"":v).trim().toUpperCase().replace(/\s+/g," ");
+const dim=(v,u)=>{const x=up(v).replace(/\s*(IN|FT|"|')\.?$/,""); return x?x+u:"";};
+function buildDesc(d){
+  const parts=[];
+  if(d.kind==="web"){
+    parts.push([dim(d.width,"IN"),dim(d.length,"FT"),d.plies?d.plies+"PLY":""].filter(Boolean).join(" X "));
+    if(d.slingType) parts.push(WEB_TYPES[d.slingType]+" TYPE "+d.slingType);
+    parts.push("WEB SLING,",[up(d.material||"Polyester"),up(d.color)].filter(Boolean).join(", "));
+  }else if(d.kind==="round"){
+    parts.push(dim(d.length,"FT"),"ENDLESS ROUND SLING,",[up(d.material||"Polyester"),up(d.color)].filter(Boolean).join(", "));
+  }else if(d.kind==="wire"){
+    parts.push([dim(d.width,"IN"),dim(d.length,"FT")].filter(Boolean).join(" X "),up(d.end||"EYE & EYE"),"WIRE ROPE SLING,",up(d.material||"EIPS IWRC"));
+  }else{
+    parts.push([dim(d.width,"IN"),dim(d.length,"FT")].filter(Boolean).join(" X "),up(d.end||"SOS"),"GRADE "+(d.grade||"100"),"CHAIN SLING");
+  }
+  return parts.filter(Boolean).join(" ").replace(/ ,/g,",").replace(/,\s*$/,"").trim();
+}
+
+/* ---------- state ---------- */
+let S;
+try{ const raw=localStorage.getItem(STORE_KEY); if(raw) S=JSON.parse(raw); }catch(e){}
+if(!S||!S.slings) S=freshState();
+if(!S.users) S.users=[];
+/* First run: no one set up yet, so ask for the admin's name (nothing personal is built into the app). */
+const needsSetup=()=>!S.users.some(u=>u.role==="admin");
+let setupErr="";
+function vWelcome(){
+  return `<section class="card welcome" style="max-width:520px;margin:8vh auto 0;display:flex;flex-direction:column;gap:18px">
+    <span class="brand-mark" style="width:56px;height:56px">${$(".rail .brand-mark")?$(".rail .brand-mark").innerHTML:""}</span>
+    <div><h1>Set up Inspections</h1><p class="muted" style="margin:6px 0 0">Enter the name of the person setting up this tablet. They become the admin and can add slings and people.</p></div>
+    <form id="setup-form" autocomplete="off" style="display:flex;flex-direction:column;gap:14px">
+      <div class="field"><label for="setup-name">Your name</label><input id="setup-name" placeholder="e.g. J. Smith" autocomplete="name">${setupErr?`<span class="err">${esc(setupErr)}</span>`:""}</div>
+      <button class="btn btn-action btn-lg" type="submit">Continue</button>
+    </form>
+    <span class="muted small">Records are saved on this tablet only.</span></section>`;
+}
+function finishSetup(){
+  const name=($("#setup-name").value||"").trim().replace(/\s+/g," ");
+  if(!name){ setupErr="Type your name."; render(); $("#setup-name").focus(); return; }
+  const ex=S.users.find(u=>u.name.toLowerCase()===name.toLowerCase());
+  if(ex) ex.role="admin"; else S.users.push({name,role:"admin"});
+  S.inspector=ex?ex.name:name; setupErr=""; save(); location.hash="dashboard"; render(); toast(`Welcome, ${S.inspector}`);
+}
+function save(){ try{ localStorage.setItem(STORE_KEY,JSON.stringify(S)); }catch(e){} }
+
+/* ---------- theme (per device) ---------- */
+const THEME_KEY="slingcheck-theme";
+let theme="system";
+try{ theme=localStorage.getItem(THEME_KEY)||"system"; }catch(e){}
+function applyTheme(){ if(theme==="system") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme=theme; }
+applyTheme();
+
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=sel=>document.querySelector(sel);
+const me=()=>S.users.find(u=>u.name===S.inspector)||{name:S.inspector,role:"inspector"};
+const isAdmin=()=>me().role==="admin";
+const signers=()=>S.users.filter(u=>u.role==="admin"||u.role==="inspector");
+const ROLE_ORDER={admin:0,inspector:1,user:2};
+/* Options for "User" pickers: people with the User role (not inspectors or admins). */
+const slingUsers=()=>S.users.filter(u=>u.role==="user");
+const userOpts=(cur,blank)=>{const names=slingUsers().map(u=>u.name).sort((a,b)=>a.localeCompare(b)); if(cur&&!names.includes(cur)) names.unshift(cur);
+  return `<option value="">${esc(blank)}</option>`+names.map(n=>`<option value="${esc(n)}" ${n===cur?"selected":""}>${esc(n)}</option>`).join("");};
+const initials=n=>String(n).replace(/[^A-Za-z ]/g," ").trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
+const sling=uid=>S.slings.find(s=>s.uid===uid);
+const insFor=uid=>S.inspections.filter(i=>i.uid===uid).sort((a,b)=>b.startedAt-a.startedAt);
+const openIns=uid=>S.inspections.find(i=>i.uid===uid&&!i.completedAt);
+const lastPeriodic=uid=>insFor(uid).find(i=>i.kind==="periodic"&&i.completedAt&&i.result==="pass");
+const fmtLb=n=>Number(n).toLocaleString("en-US")+" lb";
+const titleOf=s=>/\dFT\b/.test(s.name)?s.name:`${s.name} · ${s.length}`;
+function ago(t){const d=Date.now()-t; if(d<MIN) return "just now"; if(d<HOUR) return Math.round(d/MIN)+" min ago"; if(d<DAY) return Math.round(d/HOUR)+" h ago"; const days=Math.round(d/DAY); return days===1?"yesterday":days+" days ago";}
+function fmtDate(t){return new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});}
+function fmtTime(t){return new Date(t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});}
+function fmtDT(t){return new Date(t).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});}
+function dur(a,b){const m=Math.max(1,Math.round((b-a)/MIN)); return m<60?m+" min":Math.floor(m/60)+" h "+(m%60)+" min";}
+function clock(ms){const s=Math.max(0,Math.floor(ms/1000)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h?h+":"+String(m).padStart(2,"0"):String(m).padStart(2,"0"))+":"+String(x).padStart(2,"0");}
+
+/* ---------- status ---------- */
+function periodic(s){
+  const lp=lastPeriodic(s.uid);
+  const base=Math.max(lp?lp.completedAt:0,s.commissionedAt||0);
+  const due=base+PERIODIC_DAYS*DAY, days=(due-Date.now())/DAY;
+  return {due,key:days<0?"overdue":days<=DUE_SOON_DAYS?"due":"ok"};
+}
+const longUse=s=>!!s.checkout&&Date.now()-s.checkout.since>LONG_USE_HOURS*HOUR;
+const needsAttention=s=>s.status!=="removed"&&(periodic(s).key!=="ok"||longUse(s));
+function attentionReason(s){
+  if(longUse(s)) return `In use ${Math.floor((Date.now()-s.checkout.since)/HOUR)} h by ${s.checkout.user}`;
+  return dueText(periodic(s));
+}
+function dueText(p){ const d=Math.round((p.due-Date.now())/DAY); return d<0?`Periodic overdue by ${-d} day${d===-1?"":"s"}`:d===0?"Periodic due today":`Periodic due in ${d} day${d===1?"":"s"}`; }
+// One headline status per row in lists
+function status(s){
+  if(s.status==="removed") return {key:"removed",label:"Out of service",tone:"err-solid",bar:"err"};
+  if(openIns(s.uid)) return {key:"inspecting",label:"In inspection",tone:"neutral",bar:"neutral"};
+  if(s.checkout) return longUse(s)?{key:"inuse",label:"In use 24h+",tone:"warn",bar:"warn"}:{key:"inuse",label:"In use",tone:"inuse",bar:"inuse"};
+  const p=periodic(s);
+  if(p.key==="overdue") return {key:"overdue",label:"Overdue",tone:"err",bar:"err"};
+  if(p.key==="due") return {key:"due",label:"Due soon",tone:"warn",bar:"warn"};
+  return {key:"ok",label:"In service",tone:"svc",bar:"svc"};
+}
+const pill=(label,tone)=>`<span class="pill t-${tone}">${esc(label)}</span>`;
+const pairTag=s=>s.pair?`<span class="pair">Pair ${esc(s.pair)} · <b>${esc(s.uid.slice(-1))}</b></span>`:"";
+const resultPill=i=>!i.completedAt?pill("In progress","info"):i.result==="pass"?pill("Pass","ok"):pill("Fail","err");
+const userLabel=i=>i.user?i.user:(i.kind==="periodic"?"Periodic check":"No user");
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg){const t=$("#toast"); t.textContent=msg; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true,2800);}
+
+/* ---------- nav + account ---------- */
+const NAV=[["dashboard","Dashboard",I.home],["log","Inspections",I.log],["scan","Scan",I.scan],["slings","Slings",I.sling],["profile","Profile",I.user]];
+function renderNav(route){
+  const base=route.startsWith("sling-")||route.startsWith("edit-")||route==="add-sling"?"slings":route.startsWith("inspect-")?"log":route==="users"||route==="labels"?"profile":route;
+  $("#nav").innerHTML=NAV.map(([r,l,ic])=>`<a href="#${r}" ${r==="scan"?'class="nav-scan"':""} ${base===r?'aria-current="page"':""}>${ic}<span>${l}</span></a>`).join("");
+  $("#tabbar").innerHTML=NAV.map(([r,l,ic])=>r==="scan"
+    ?`<a href="#scan" class="scan-tab" ${base===r?'aria-current="page"':""}><span class="bubble">${ic}</span><span>${l}</span></a>`
+    :`<a href="#${r}" ${base===r?'aria-current="page"':""}>${ic}<span>${l}</span></a>`).join("");
+  $("#acct-rail").innerHTML=`<a class="me-chip" href="#profile"><span class="avatar">${esc(initials(S.inspector))}</span><span><b>${esc(S.inspector)}</b><small>${esc(ROLES[me().role])}</small></span></a>`;
+  $("#people").innerHTML=S.users.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(u=>`<option value="${esc(u.name)}"></option>`).join("");
+}
+
+/* ---------- profile + users ---------- */
+function vProfile(){
+  const u=me();
+  return `
+  <div class="page-head"><div><h1>Profile</h1></div></div>
+  <section class="card profile-head"><span class="avatar lg">${esc(initials(u.name))}</span>
+    <div style="min-width:0"><h2>${esc(u.name)}</h2><div class="row-sub" style="margin-top:4px"><span class="pill t-${u.role==="admin"?"inuse":"svc"}">${esc(ROLES[u.role])}</span><span class="muted small">${u.role==="admin"?"Can add, edit and delete slings and manage users":"Can run inspections and add users"}</span></div></div></section>
+  <section class="card" style="display:flex;flex-direction:column;gap:14px"><h2>Account</h2>
+    <div class="field"><label for="insp-sel">Signed in as</label><select id="insp-sel" data-acct="inspector">${signers().map(x=>`<option value="${esc(x.name)}" ${x.name===S.inspector?"selected":""}>${esc(x.name)} · ${esc(ROLES[x.role])}</option>`).join("")}</select>
+    <span class="hint">Switch to whoever is using this tablet.</span></div></section>
+  <section class="card" style="display:flex;flex-direction:column;gap:14px"><h2>Appearance</h2>
+    <div class="seg" id="theme-seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[["light","Light","Always light"],["dark","Dark","Always dark"],["system","System","Match this device"]].map(([k,l,h])=>`<button data-theme-opt="${k}" aria-pressed="${theme===k}"><b>${l}</b><small>${h}</small></button>`).join("")}</div></section>
+  <section class="card" style="padding:6px 0"><div class="rows menu">
+    <a class="row" href="#users"><span class="ico">${I.users}</span><span class="row-main"><span class="row-title">Users</span><span class="row-sub">${S.users.length} people · add names and roles</span></span><span class="row-end">${I.chev}</span></a>
+    <a class="row" href="#labels"><span class="ico">${I.tag}</span><span class="row-main"><span class="row-title">Labels</span><span class="row-sub">${S.slings.length?`Print tags for ${S.slings.length} sling${S.slings.length===1?"":"s"}`:"No slings yet"}</span></span><span class="row-end">${I.chev}</span></a>
+  </div></section>
+  ${isAdmin()?`<section class="card danger-zone"><div><h2>Data on this tablet</h2><p class="muted small" style="margin:4px 0 0">Records are saved on this device. Clearing removes every sling, inspection and user.</p></div><button class="btn btn-ghost" data-reset style="color:var(--err)">Clear all data</button></section>`:""}`;
+}
+let userErr="", userDelArm=null, newRole="user";
+function vUsers(){
+  const admin=isAdmin();
+  const roleOpts=admin?Object.entries(ROLES):[["user","User"]];
+  if(!admin) newRole="user";
+  const list=S.users.slice().sort((a,b)=>ROLE_ORDER[a.role]-ROLE_ORDER[b.role]||a.name.localeCompare(b.name));
+  return `
+  <div><a class="back" href="#profile">${I.back} Profile</a><div class="page-head"><div><h1>Users</h1><p class="muted">Names here appear as suggestions in the User field when starting an inspection. Inspectors and admins can also sign in.</p></div></div></div>
+  <section class="card" style="display:flex;flex-direction:column;gap:14px"><h2>Add a user</h2>
+    <form id="user-form" class="form-grid" autocomplete="off" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;align-items:end">
+      <div class="field"><label for="new-user">Name</label><input id="new-user" placeholder="e.g. A. Johnson">${userErr?`<span class="err">${esc(userErr)}</span>`:""}</div>
+      <div class="field"><label for="new-role">Role</label><select id="new-role" ${admin?"":"disabled"}>${roleOpts.map(([k,l])=>`<option value="${k}" ${newRole===k?"selected":""}>${l}</option>`).join("")}</select></div>
+      <button class="btn btn-primary" type="submit" style="min-height:46px">${I.plus} Add</button>
+    </form>
+    ${admin?"":`<span class="hint">Inspectors can add users. Only an admin can make someone an inspector or admin.</span>`}
+  </section>
+  <section class="card" style="padding:6px 0"><div class="rows">${list.map(u=>{
+    const self=u.name===S.inspector;
+    return `<div class="row user-row"><span class="avatar">${esc(initials(u.name))}</span>
+      <span class="row-main"><span class="row-title">${esc(u.name)}${self?` <span class="muted small">(you)</span>`:""}</span></span>
+      <span class="row-end">${admin&&!self
+        ?(userDelArm===u.name?`<span class="small" style="color:var(--err)">Remove?</span><button class="btn btn-danger" data-user-del-yes="${esc(u.name)}">Remove</button><button class="btn btn-ghost" data-user-del-no>Keep</button>`
+          :`<select class="role-sel" data-user-role="${esc(u.name)}" aria-label="Role for ${esc(u.name)}">${Object.entries(ROLES).map(([k,l])=>`<option value="${k}" ${u.role===k?"selected":""}>${l}</option>`).join("")}</select><button class="icon-btn" data-user-del="${esc(u.name)}" aria-label="Remove ${esc(u.name)}">${I.trash}</button>`)
+        :pill(ROLES[u.role],u.role==="admin"?"inuse":u.role==="inspector"?"svc":"neutral")}</span></div>`;}).join("")}</div></section>`;
+}
+function addUser(){
+  const name=$("#new-user").value.trim().replace(/\s+/g," ");
+  const role=isAdmin()?$("#new-role").value:"user";
+  if(!name){ userErr="Type a name."; render(); $("#new-user").focus(); return; }
+  if(S.users.some(u=>u.name.toLowerCase()===name.toLowerCase())){ userErr=`${name} is already on the list.`; render(); $("#new-user").focus(); return; }
+  S.users.push({name,role}); newRole=role; userErr=""; save(); render(); toast(`${name} added as ${ROLES[role]}`);
+  const f=$("#new-user"); if(f) f.focus();
+}
+
+/* ---------- empty states ---------- */
+const emptyState=(icon,title,text,action="")=>`<div class="empty-state"><span class="es-ico">${icon}</span><h3>${title}</h3><p>${text}</p>${action}</div>`;
+
+/* ---------- shared rows ---------- */
+function slingRow(s,sub){
+  const st=status(s);
+  return `<a class="row" href="#sling-${esc(s.uid)}"><span class="bar t-${st.bar}"></span>
+    <span class="row-main"><span class="row-title">${esc(titleOf(s))}</span>
+    <span class="row-sub"><span class="mono">${esc(s.uid)}</span>${pairTag(s)}${sub?`<span>${sub}</span>`:""}</span></span>
+    <span class="row-end">${pill(st.label,st.tone)}${I.chev}</span></a>`;
+}
+function inUseRow(s){
+  const long=longUse(s);
+  return `<a class="row" href="#sling-${esc(s.uid)}"><span class="bar t-${long?"warn":"inuse"}"></span>
+    <span class="row-main"><span class="row-title">${esc(s.checkout.user)}</span>
+    <span class="row-sub"><span class="mono">${esc(s.uid)}</span><span>${esc(s.name)}</span></span></span>
+    <span class="row-end"><span class="timer small" style="font-weight:600;color:${long?"var(--accent)":"var(--fg)"}" data-start="${s.checkout.since}">--:--</span>${I.chev}</span></a>`;
+}
+function insRow(i){
+  const s=sling(i.uid);
+  const bar=!i.completedAt?"info":i.result==="pass"?"ok":"err";
+  return `<a class="row" href="#${i.completedAt?"sling-"+esc(s.uid):"inspect-"+i.id}"><span class="bar t-${bar}"></span>
+    <span class="row-main"><span class="row-title">${esc(userLabel(i))}</span>
+    <span class="row-sub"><span>${esc(KINDS[i.kind].label)}</span><span class="mono">${esc(s.uid)}</span><span>inspected by ${esc(i.inspector)} · ${i.completedAt?ago(i.completedAt):"started "+ago(i.startedAt)}</span></span></span>
+    <span class="row-end">${resultPill(i)}${I.chev}</span></a>`;
+}
+
+/* ---------- views ---------- */
+function vDashboard(){
+  const active=S.slings.filter(s=>s.status!=="removed");
+  const inUse=S.slings.filter(s=>s.checkout).sort((a,b)=>a.checkout.since-b.checkout.since);
+  const attention=S.slings.filter(needsAttention).sort((a,b)=>(longUse(b)?1:0)-(longUse(a)?1:0)||periodic(a).due-periodic(b).due);
+  const removed=S.slings.filter(s=>s.status==="removed");
+  const open=S.inspections.filter(i=>!i.completedAt).sort((a,b)=>b.startedAt-a.startedAt);
+  const recent=S.inspections.filter(i=>i.completedAt).sort((a,b)=>b.completedAt-a.completedAt).slice(0,5);
+  const hr=new Date().getHours(); const greet=hr<12?"Good morning":hr<17?"Good afternoon":"Good evening";
+  const head=`
+  <div class="page-head"><div><div class="eyebrow">${esc(new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"}))}</div><h1>${greet}, ${esc(S.inspector.split(" ").pop())}</h1></div></div>`;
+  if(!S.slings.length) return head+setupCard();
+  return head+`
+  <section class="scan-hero">
+    <div><h2>Scan a sling</h2><p>Scan the tag with a barcode scanner or the tablet camera to check a sling out, back in, or run a periodic inspection.</p></div>
+    <a class="btn btn-lg" href="#scan">${I.scan} Scan sling</a>
+  </section>
+  <section class="stats" aria-label="Fleet summary">
+    <a class="stat" href="#slings" data-filter="inuse"><span class="eyebrow"><span class="dot" style="background:var(--ok)"></span>In use</span><span class="n">${inUse.length}</span><span class="muted" style="font-size:.78rem">checked out now</span></a>
+    <a class="stat" href="#slings" data-filter="attention"><span class="eyebrow"><span class="dot"></span>Needs attention</span><span class="n">${attention.length}</span><span class="muted" style="font-size:.78rem">due, overdue or 24h+ out</span></a>
+    <a class="stat" href="#slings" data-filter="inservice"><span class="eyebrow"><span class="dot" style="background:var(--blue)"></span>In service</span><span class="n">${active.length}</span><span class="muted" style="font-size:.78rem">of ${S.slings.length} slings</span></a>
+    <a class="stat" href="#slings" data-filter="removed"><span class="eyebrow"><span class="dot" style="background:var(--err)"></span>Out of service</span><span class="n">${removed.length}</span><span class="muted" style="font-size:.78rem">tagged out</span></a>
+  </section>
+  <div class="grid-2">
+    <section class="card"><div class="card-head"><h2>In use now</h2><a href="#slings" data-filter="inuse">All in use</a></div>
+      <div class="rows">${inUse.length?inUse.map(inUseRow).join(""):`<div class="empty">No slings checked out.</div>`}</div>
+      ${open.length?`<div class="eyebrow" style="margin:16px 0 8px">Inspections in progress</div><div class="rows">${open.map(insRow).join("")}</div>`:""}
+    </section>
+    <section class="card"><div class="card-head"><h2>Needs attention</h2><a href="#slings" data-filter="attention">View all</a></div>
+      <div class="rows">${attention.length?attention.map(s=>slingRow(s,esc(attentionReason(s)))).join(""):`<div class="empty">Nothing due. All slings are current.</div>`}</div>
+    </section>
+  </div>
+  <section class="card"><div class="card-head"><h2>Recent inspections</h2><a href="#log">View log</a></div>
+    <div class="rows">${recent.length?recent.map(insRow).join(""):`<div class="empty">No inspections yet. Scan a sling to start one.</div>`}</div></section>`;
+}
+function setupCard(){
+  const hasUsers=S.users.length>1;
+  const step=(done,n,href,title,sub,show=true)=>show?`<a class="step ${done?"done":""}" href="#${href}"><span class="num">${done?I.check:n}</span><span class="row-main"><span class="row-title">${title}</span><span class="row-sub">${sub}</span></span>${I.chev}</a>`:"";
+  return `<section class="card"><div class="card-head"><h2>Get started</h2><span class="muted small">Set up Inspections for your team</span></div>
+    <div class="steps">
+      ${isAdmin()?step(false,1,"add-sling","Add your first sling","Enter its details. The app makes its ID and label."):`<div class="step"><span class="num">1</span><span class="row-main"><span class="row-title">Slings are added by an admin</span><span class="row-sub">Ask an admin to add your slings.</span></span></div>`}
+      ${step(false,2,"labels","Print the tags","Stick a QR or barcode label on each sling.")}
+      ${step(hasUsers,3,"users","Add the people who use slings","Their names come up when you check a sling out.")}
+    </div></section>`;
+}
+
+let slingFilter={q:"",f:"all"};
+const FILTERS=[["all","All",()=>true],["inuse","In use",s=>!!s.checkout],["attention","Needs attention",needsAttention],["inservice","In service",s=>s.status!=="removed"],["removed","Out of service",s=>s.status==="removed"]];
+// Priority: in use, then needs attention, then in service, then out of service
+const rank=s=>s.status==="removed"?3:s.checkout?0:needsAttention(s)?1:2;
+function vSlings(){
+  if(!S.slings.length) return `<div class="page-head"><div><h1>Slings</h1></div></div>
+  ${emptyState(I.sling,"No slings yet",isAdmin()?"Add each sling once. The app gives it a unique ID and a label to print.":"An admin needs to add slings before they can be scanned.",isAdmin()?`<a class="btn btn-action" href="#add-sling">${I.plus} Add sling</a>`:"")}`;
+  return `
+  <div class="page-head"><div><h1>Slings</h1><p class="muted">${S.slings.length} sling${S.slings.length===1?"":"s"} · ${new Set(S.slings.filter(s=>s.pair).map(s=>s.pair)).size} matched pairs</p></div>
+    ${isAdmin()?`<a class="btn btn-action" href="#add-sling">${I.plus} Add sling</a>`:""}</div>
+  <div class="toolbar"><label class="search">${I.search}<input id="sling-q" placeholder="Search ID, type, user or location" aria-label="Search slings" value="${esc(slingFilter.q)}"></label>
+    <div class="chips" id="sling-chips">${FILTERS.map(([k,l,fn])=>`<button class="chip" data-f="${k}" aria-pressed="${slingFilter.f===k}">${k!=="all"?'<span class="d"></span>':""}${l}<span class="c">${S.slings.filter(fn).length}</span></button>`).join("")}</div></div>
+  <div class="rows" id="sling-list"></div>`;
+}
+function fillSlingList(){
+  if(!$("#sling-list")) return;
+  const q=slingFilter.q.trim().toLowerCase();
+  const fn=(FILTERS.find(f=>f[0]===slingFilter.f)||FILTERS[0])[2];
+  const list=S.slings.filter(s=>fn(s)&&(!q||[s.uid,s.name,s.loc,s.material,s.checkout?s.checkout.user:""].join(" ").toLowerCase().includes(q)))
+    .sort((a,b)=>rank(a)-rank(b)||a.uid.localeCompare(b.uid));
+  $("#sling-list").innerHTML=list.length?list.map(s=>{
+    const sub=s.checkout?`<span class="who">${esc(s.checkout.user)}</span> · <span class="timer" data-start="${s.checkout.since}">--:--</span>`:`${fmtLb(s.wll)} WLL · ${esc(s.loc)}`;
+    return slingRow(s,sub);
+  }).join(""):`<div class="empty">No slings match.</div>`;
+}
+
+let startKind=null, startUser="", startErr="", cancelArm=false, infoOpen=false;
+function vSling(uid){
+  const s=sling(uid);
+  if(!s) return `<a class="back" href="#slings">${I.back} Slings</a><div class="banner err">${I.alert}<div><b>No sling with ID ${esc(uid)}</b><br>Check the tag, or ask an admin to add this sling.</div></div>`;
+  const hist=insFor(uid), open=openIns(uid), co=s.checkout, p=periodic(s);
+  const twin=s.pair?S.slings.find(x=>x.pair===s.pair&&x.uid!==s.uid):null;
+  const lastFail=hist.find(i=>i.result==="fail");
+  if(!startKind) startKind=co?"return":p.key==="overdue"?"periodic":"pre-use";
+  if(co&&!startUser) startUser=co.user;
+
+  // headline pills: In service stays, In use is added on top
+  const pills=s.status==="removed"?pill("Out of service","err-solid")
+    :pill("In service","svc")+(co?pill(longUse(s)?"In use 24h+":"In use",longUse(s)?"warn":"inuse"):"")+(open?pill("In inspection","neutral"):"")
+      +(p.key==="overdue"?pill("Periodic overdue","err"):p.key==="due"?pill("Periodic due soon","warn"):"");
+
+  let action="";
+  const lastOos=(s.events||[]).filter(e=>e.type==="removed").sort((a,b)=>b.at-a.at)[0];
+  if(s.status==="removed"&&lastOos&&(!lastFail||lastOos.at>lastFail.completedAt)){
+    action=`<div class="banner err">${I.alert}<div><b>Out of service. Do not use.</b><br>Taken out of service by ${esc(lastOos.by)} on ${fmtDate(lastOos.at)}. ${esc(lastOos.note)}</div></div>`;
+  }else if(s.status==="removed"){
+    action=`<div class="banner err">${I.alert}<div><b>Out of service. Do not use.</b><br>${lastFail?`Failed ${esc(KINDS[lastFail.kind].label.toLowerCase())} inspection on ${fmtDate(lastFail.completedAt)}. ${lastFail.user?"User: "+esc(lastFail.user)+". ":""}Inspected by ${esc(lastFail.inspector)}.`:""} ${lastFail&&lastFail.notes?esc(lastFail.notes):""}</div></div>`;
+  }else if(open){
+    action=`<div class="banner info">${I.info}<div style="flex:1"><b>${esc(KINDS[open.kind].label)} inspection in progress</b><br>${open.user?`User <b>${esc(open.user)}</b> · `:""}inspected by ${esc(open.inspector)} · <span class="timer" data-start="${open.startedAt}">--:--</span></div><a class="btn btn-primary" href="#inspect-${open.id}">Resume</a></div>`;
+  }
+  if(co&&s.status!=="removed"){
+    const long=longUse(s);
+    action=`<section class="inuse ${long?"long":""}" aria-label="Currently in use">
+      <span class="ico">${I.user}</span>
+      <div><div class="eyebrow">Currently in use by</div><div class="user">${esc(co.user)}</div><div class="muted small">Checked out ${fmtDT(co.since)}${long?` · <b style="color:var(--accent)">over ${LONG_USE_HOURS} hours, needs attention</b>`:""}</div></div>
+      <div><div class="eyebrow" style="text-align:right">Time out</div><div class="clock" data-start="${co.since}">--:--</div></div>
+    </section>`+action;
+  }
+  if(s.status!=="removed"&&!open){
+    const allowed=co?["return"]:["pre-use","periodic"];
+    const userRequired=startKind!=="periodic";
+    action+=`<section class="card start-sheet"><h2>${co?"Check back in":"Start inspection"}</h2>
+      <div class="seg" id="kind-seg">${Object.entries(KINDS).map(([k,v])=>{
+        const ok=allowed.includes(k), rec=co&&k==="return";
+        const why=!ok?(k==="return"?"Only when checked out":"Return it first"):v.hint;
+        return `<button data-k="${k}" aria-pressed="${startKind===k}" ${ok?"":"disabled"} class="${rec?"rec":""}">${rec?`<span class="tagrec">Next step</span>`:""}<b>${v.label}</b><small>${esc(why)}</small></button>`}).join("")}</div>
+      <div class="form-grid">
+        <div class="field"><label for="user-field">User${userRequired?"":" (optional)"}</label><select id="user-field">${userOpts(startUser,"Choose a name")}</select>${startErr?`<span class="err">${esc(startErr)}</span>`:`<span class="hint">${slingUsers().length?"Users added in Profile › Users appear here.":"No users yet."} <a href="#users">Add a user</a></span>`}</div>
+        <div class="field"><label>Inspector</label><input value="${esc(S.inspector)}" disabled></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><span class="muted small">Start time is recorded when you tap start.</span>
+      <button class="btn ${startKind==="return"?"btn-return":"btn-primary"} btn-lg" id="start-btn">${startKind==="return"?I.ret:I.play} ${startKind==="return"?"Start return inspection":"Start inspection"}</button></div></section>`;
+  }
+
+  return `
+  <div><a class="back" href="#slings">${I.back} Slings</a>
+  <div class="detail-head"><div style="min-width:0">
+    <div class="uid-line"><span class="uid-big">${esc(s.uid)}</span>
+      <button class="info-btn" id="info-btn" aria-expanded="${infoOpen}" aria-haspopup="dialog" aria-label="Sling info, label${isAdmin()?" and manage options":""}">${I.info}</button>
+    </div>
+    <h1 style="margin-top:4px">${esc(s.name)}</h1>
+    <div class="row-sub" style="margin-top:8px">${pills}${pairTag(s)}${s.status!=="removed"?`<span>${esc(dueText(p))}</span>`:""}</div></div></div></div>
+  ${infoOpen?sheetHTML(s):""}
+  ${action}
+  <div class="specs">
+    <div class="spec"><span class="eyebrow">Vertical</span><b>${fmtLb(s.wll)}</b></div>
+    <div class="spec"><span class="eyebrow">Choke</span><b>${fmtLb(chokeOf(s))}</b></div>
+    <div class="spec"><span class="eyebrow">Basket</span><b>${fmtLb(basketOf(s))}</b></div>
+    <div class="spec"><span class="eyebrow">Length</span><b>${esc(s.length)}</b></div>
+    <div class="spec"><span class="eyebrow">Width / size</span><b>${esc(s.width||"—")}</b></div>
+    ${s.slingType?`<div class="spec"><span class="eyebrow">Type</span><b>Type ${esc(s.slingType)}${s.plies?" · "+esc(s.plies)+"-ply":""}</b></div>`:""}
+    ${s.color?`<div class="spec"><span class="eyebrow">Colour</span><b>${esc(s.color)}</b></div>`:""}
+    <div class="spec"><span class="eyebrow">Material</span><b>${esc(s.material)}</b></div>
+    <div class="spec"><span class="eyebrow">Manufacturer</span><b>${esc(s.mfr)}</b></div>
+    <div class="spec"><span class="eyebrow">Serial no.</span><b class="mono">${esc(s.serial||"—")}</b></div>
+    <div class="spec"><span class="eyebrow">Location</span><b>${esc(s.loc)}</b></div>
+  </div>
+  ${twin?`<a class="row" href="#sling-${esc(twin.uid)}"><span class="bar t-${status(twin).bar}"></span><span class="row-main"><span class="row-title">Matching sling: ${esc(twin.uid)}</span><span class="row-sub">${twin.checkout?`In use by <span class="who">${esc(twin.checkout.user)}</span>`:"Same model, bought as a pair. Tracked separately."}</span></span><span class="row-end">${pill(status(twin).label,status(twin).tone)}${I.chev}</span></a>`:""}
+  <section class="card"><div class="card-head"><h2>History</h2><span class="muted" style="font-size:.8rem">${hist.length} inspection${hist.length===1?"":"s"}</span></div>
+    <div class="timeline">${[...hist.map(i=>({t:i.startedAt,i})),...(s.events||[]).map(e=>({t:e.at,e}))].sort((a,b)=>b.t-a.t).map(({i,e})=>{
+      if(e){ const lab={edited:"Details edited",removed:"Taken out of service",reinstated:"Returned to service"}[e.type]||e.type;
+        return `<div class="tl"><span class="node t-${e.type==="removed"?"err":e.type==="reinstated"?"ok":"info"}"></span><div class="tl-body">
+        <div class="tl-top"><b>${esc(lab)}</b>${pill("Admin","neutral")}</div>
+        <span class="muted small">${esc(e.by)} · ${fmtDT(e.at)}</span>${e.note?`<span style="font-size:.85rem">${esc(e.note)}</span>`:""}</div></div>`; }
+      const tone=!i.completedAt?"info":i.result==="pass"?"ok":"err";
+      const fails=Object.entries(i.items).filter(([,v])=>v==="fail").map(([k])=>{const c=CHECKS[s.family].find(c=>c[0]===k);return c?c[1]:k;});
+      if(editInsId===i.id) return `<div class="tl"><span class="node t-${tone}"></span><div class="tl-body" style="gap:10px">
+        <div class="tl-top"><b>Correct record</b>${pill(KINDS[i.kind].label,"neutral")}${resultPill(i)}</div>
+        <div class="field"><label for="ins-user">User</label><select id="ins-user">${userOpts(i.user,"No user")}</select></div>
+        <div class="field"><label for="ins-notes">Notes</label><textarea id="ins-notes">${esc(i.notes)}</textarea></div>
+        <span class="muted small">Pass or fail and the times can't be changed. If the result was wrong, run a new inspection.</span>
+        <div style="display:flex;gap:10px"><button class="btn btn-primary" id="ins-save" data-id="${i.id}">Save correction</button><button class="btn btn-ghost" id="ins-cancel">Cancel</button></div></div></div>`;
+      return `<div class="tl"><span class="node t-${tone}"></span><div class="tl-body">
+        <div class="tl-top"><b>${esc(userLabel(i))}</b>${pill(KINDS[i.kind].label,"neutral")}${resultPill(i)}</div>
+        <span class="muted small">Inspected by ${esc(i.inspector)} · ${fmtDT(i.startedAt)}${i.completedAt?" → "+fmtTime(i.completedAt)+" · took "+dur(i.startedAt,i.completedAt):" · in progress"}</span>
+        ${fails.length?`<span style="font-size:.85rem;color:var(--err)">Failed: ${fails.map(esc).join(", ")}</span>`:""}
+        ${i.notes?`<span style="font-size:.85rem">${esc(i.notes)}</span>`:""}
+        ${i.correctedBy?`<span class="muted small"><i>Corrected by ${esc(i.correctedBy)} · ${fmtDT(i.correctedAt)}</i></span>`:""}
+        ${!i.completedAt?`<a href="#inspect-${i.id}" style="font-size:.85rem;color:var(--fg)">Resume inspection</a>`:isAdmin()?`<button class="linkbtn" data-edit-ins="${i.id}">Correct record</button>`:""}
+      </div></div>`}).join("")}
+      <div class="tl"><span class="node t-warn"></span><div class="tl-body"><div class="tl-top"><b>Commissioned</b>${pill("Put into service","neutral")}</div>
+        <span class="muted small">${s.commissionedAt?fmtDate(s.commissionedAt):"Date not recorded"} · by ${esc(s.commissionedBy||"unknown")}</span></div></div>
+    </div></section>`;
+}
+
+function vInspect(id){
+  const i=S.inspections.find(x=>x.id===id);
+  if(!i) return `<a class="back" href="#log">${I.back} Inspections</a><div class="empty">That inspection no longer exists.</div>`;
+  const s=sling(i.uid); const list=CHECKS[s.family];
+  if(i.completedAt){ setTimeout(()=>location.hash="sling-"+s.uid,0); return ""; }
+  const answered=list.filter(([k])=>i.items[k]).length, total=list.length;
+  const anyFail=list.some(([k])=>i.items[k]==="fail");
+  const pct=Math.round(answered/total*100);
+  const outcome=anyFail?"Fail: sling goes out of service":i.kind==="pre-use"?`Pass: checks out to ${i.user}`:i.kind==="return"?"Pass: checks back in":"Pass";
+  return `
+  <div><a class="back" href="#sling-${esc(s.uid)}">${I.back} ${esc(s.uid)}</a>
+  <div class="detail-head"><div><div class="eyebrow">${esc(KINDS[i.kind].label)} inspection</div><h1 style="margin-top:4px">${esc(s.name)}</h1>
+    <div class="row-sub" style="margin-top:8px"><span class="mono">${esc(s.uid)}</span>${pairTag(s)}<span>${fmtLb(s.wll)} · ${esc(s.length)}</span></div></div>
+    <div style="text-align:right"><div class="eyebrow">Elapsed</div><div class="timer" style="font-size:1.3rem;font-weight:600" data-start="${i.startedAt}">--:--</div><div class="muted" style="font-size:.8rem">started ${fmtTime(i.startedAt)}</div></div></div></div>
+  <section class="card people">
+    <div><div class="eyebrow">User</div><div class="user">${esc(userLabel(i))}</div></div>
+    <div><div class="eyebrow">Inspector</div><div class="muted" style="margin-top:4px">${esc(i.inspector)}</div></div>
+  </section>
+  <div><div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:6px"><span class="muted">Progress</span><b class="mono">${answered}/${total}</b></div>
+    <div class="progress ${answered===total?"done":""}"><i style="width:${pct}%"></i></div></div>
+  <section class="card" style="padding-block:4px">${list.map(([k,label,hint])=>`
+    <div class="check"><div><b>${esc(label)}</b>${hint?`<p>${esc(hint)}</p>`:""}</div>
+    <div class="pf" role="group" aria-label="${esc(label)}">${["pass","fail","na"].map(v=>`<button data-k="${k}" data-v="${v}" aria-pressed="${i.items[k]===v}">${v==="na"?"N/A":v[0].toUpperCase()+v.slice(1)}</button>`).join("")}</div></div>`).join("")}
+  </section>
+  <section class="card"><label for="notes" class="eyebrow" style="display:block;margin-bottom:8px">Notes</label><textarea id="notes" placeholder="Damage location, measurements, follow-up">${esc(i.notes)}</textarea></section>
+  ${anyFail?`<div class="banner err">${I.alert}<div><b>This sling will fail inspection.</b><br>Completing it marks ${esc(s.uid)} out of service.</div></div>`:""}
+  <div class="sticky-actions">
+    ${cancelArm?`<div class="confirm"><span>Discard this inspection?</span><button class="btn btn-danger" id="cancel-yes">Discard</button><button class="btn btn-ghost" id="cancel-no">Keep</button></div>`
+      :`<button class="btn btn-ghost" id="cancel-btn">Cancel</button>
+    <button class="btn ${anyFail?"btn-danger":"btn-primary"} btn-lg" id="complete-btn" ${answered<total?"disabled":""}>${I.check} ${answered<total?`Answer ${total-answered} more`:esc(outcome)}</button>`}
+  </div>`;
+}
+
+let logFilter="all";
+function vLog(){
+  const rows=S.inspections.filter(i=>logFilter==="all"||(logFilter==="open"?!i.completedAt:i.result===logFilter)).sort((a,b)=>b.startedAt-a.startedAt);
+  if(!S.inspections.length) return `<div class="page-head"><div><h1>Inspections</h1></div></div>
+  ${emptyState(I.log,"No inspections yet","Each check-out, return and periodic inspection is recorded here with its start and end times.",`<a class="btn btn-primary" href="#scan">${I.scan} Scan a sling</a>`)}`;
+  return `
+  <div class="page-head"><div><h1>Inspections</h1><p class="muted">Every scan-to-complete record, newest first.</p></div></div>
+  <div class="chips" id="log-chips">${[["all","All"],["open","In progress"],["pass","Passed"],["fail","Failed"]].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${logFilter===k}">${l}</button>`).join("")}</div>
+  <div class="table-wrap"><table><thead><tr><th>User</th><th>Sling</th><th>Type</th><th>Started</th><th>Duration</th><th>Inspector</th><th>Result</th></tr></thead><tbody>
+  ${rows.map(i=>{const s=sling(i.uid);return `<tr><td><b>${esc(userLabel(i))}</b></td><td><a href="#${i.completedAt?"sling-"+esc(s.uid):"inspect-"+i.id}" class="mono">${esc(s.uid)}</a></td><td>${esc(KINDS[i.kind].label)}</td><td>${fmtDT(i.startedAt)}</td><td>${i.completedAt?dur(i.startedAt,i.completedAt):`<span class="timer" data-start="${i.startedAt}">--:--</span>`}</td><td class="muted">${esc(i.inspector)}</td><td>${resultPill(i)}</td></tr>`}).join("")||`<tr><td colspan="7" class="muted">No inspections match.</td></tr>`}
+  </tbody></table></div>`;
+}
+
+/* ---------- add sling (admin) ---------- */
+let draft=null, addStep=1, addErr={}, addedUids=[];
+const KIND_DEFAULTS={web:{material:"Polyester",slingType:"3",plies:"2",end:""},round:{material:"Polyester",slingType:"",plies:"",end:""},wire:{material:"EIPS IWRC",slingType:"",plies:"",end:"EYE & EYE"},chain:{material:"Alloy steel",slingType:"",plies:"",end:"SOS",grade:"100"}};
+function newDraft(kind="web"){ return Object.assign({kind,family:KINDS_ADD[kind].family,wll:"",choke:"",basket:"",capEdited:false,length:"",width:"",color:"",grade:"",mfr:"",serial:"",serialB:"",loc:"",idMode:"auto",manualId:"",pair:false,commDate:new Date().toISOString().slice(0,10)},KIND_DEFAULTS[kind]); }
+const ID_PREFIX="PR-";
+function nextNumber(){ let max=0; S.slings.forEach(s=>{const m=/^(?:SL|PR)-(\d{4})/.exec(s.uid); if(m) max=Math.max(max,+m[1]);}); return String(max+1).padStart(4,"0"); }
+function autoCaps(){ if(draft.capEdited) return; draft.choke=draft.wll?String(calcChoke(draft.wll,draft.family)):""; draft.basket=draft.wll?String(calcBasket(draft.wll)):""; }
+function syncDerived(){
+  const set=(id,v)=>{const el=$("#d-"+id); if(el&&document.activeElement!==el) el.value=v;};
+  set("wll",draft.wll); set("choke",draft.choke); set("basket",draft.basket);
+  const p=$("#desc-preview"); if(p) p.textContent=buildDesc(draft)||"Fill in the details above";
+}
+function draftUids(){
+  const base=draft.idMode==="auto"?ID_PREFIX+nextNumber():draft.manualId.trim().toUpperCase().replace(/\s+/g,"");
+  if(!base) return [];
+  return draft.pair?[base+"-A",base+"-B"]:[base];
+}
+const fIn=(k,label,attrs="")=>`<div class="field ${attrs.includes("span2")?"span2":""}"><label for="d-${k}">${label}</label><input id="d-${k}" data-d="${k}" value="${esc(draft[k])}" ${attrs.replace("span2","")}>${addErr[k]?`<span class="err">${esc(addErr[k])}</span>`:""}</div>`;
+const fSel=(k,label,opts,blank)=>`<div class="field"><label for="d-${k}">${label}</label><select id="d-${k}" data-d="${k}">${blank?`<option value="">${esc(blank)}</option>`:""}${opts.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}" ${String(draft[k])===String(v)?"selected":""}>${esc(l)}</option>`;}).join("")}</select>${addErr[k]?`<span class="err">${esc(addErr[k])}</span>`:""}</div>`;
+function detailsForm(){
+    const f=fIn, sel=fSel;
+    const k=draft.kind;
+    const specific=k==="web"?`
+        ${f("width","Width (in)",'inputmode="decimal" placeholder="4"')}
+        ${f("length","Length (ft)",'inputmode="decimal" placeholder="6"')}
+        ${sel("slingType","Type",Object.entries(WEB_TYPES).map(([n,e])=>[n,`Type ${n} · ${e.toLowerCase()}`]))}
+        ${sel("plies","Plies",[["1","1 ply"],["2","2 ply"],["3","3 ply"],["4","4 ply"]])}
+        ${sel("material","Material",["Polyester","Nylon"])}
+        ${sel("color","Colour",WEB_COLORS,"Choose colour")}`
+      :k==="round"?`
+        ${f("length","Length (ft)",'inputmode="decimal" placeholder="8"')}
+        ${sel("color","Colour (sets capacity)",Object.entries(ROUND_COLORS).map(([c,w])=>[c,`${c} · ${fmtLb(w)}`]),"Choose colour")}
+        ${sel("material","Material",["Polyester","Nylon"])}`
+      :k==="wire"?`
+        ${f("width","Rope diameter (in)",'placeholder="1/2"')}
+        ${f("length","Length (ft)",'inputmode="decimal" placeholder="10"')}
+        ${sel("end","Ends",WIRE_ENDS)}
+        ${sel("material","Rope grade",["EIPS IWRC","IPS IWRC","EIPS FC","XXIP IWRC"])}`
+      :`
+        ${f("width","Chain size (in)",'placeholder="3/8"')}
+        ${f("length","Reach (ft)",'inputmode="decimal" placeholder="12"')}
+        ${sel("end","Configuration",CHAIN_CONFIGS)}
+        ${sel("grade","Grade",["80","100","120"])}`;
+    return `<section class="card" style="display:flex;flex-direction:column;gap:16px"><h2>Sling details</h2>
+      <div class="field"><label>Sling</label><div class="seg" id="kind-add-seg" style="grid-template-columns:repeat(4,minmax(0,1fr))">${Object.entries(KINDS_ADD).map(([kk,v])=>`<button data-kind="${kk}" aria-pressed="${k===kk}"><b>${esc(v.label)}</b><small>${CHECKS[v.family].length}-point checklist</small></button>`).join("")}</div></div>
+      <div class="form-grid">${specific}</div>
+      <div class="field"><label>Rated capacity (lb)</label>
+        <div class="form-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <div class="field"><label for="d-wll">Vertical</label><input id="d-wll" data-d="wll" inputmode="numeric" placeholder="${k==="round"?"From colour":"6400"}" value="${esc(draft.wll)}">${addErr.wll?`<span class="err">${esc(addErr.wll)}</span>`:""}</div>
+          <div class="field"><label for="d-choke">Choke</label><input id="d-choke" data-d="choke" inputmode="numeric" placeholder="Auto" value="${esc(draft.choke)}"></div>
+          <div class="field"><label for="d-basket">Basket</label><input id="d-basket" data-d="basket" inputmode="numeric" placeholder="Auto" value="${esc(draft.basket)}"></div>
+        </div>
+        <span class="hint">Choke (${Math.round((CHOKE_F[draft.family])*100)}% of vertical) and basket (200%) fill in automatically. Change them if the manufacturer tag says otherwise.</span></div>
+      <div class="field"><label>Description (built from the details)</label><div class="desc-preview" id="desc-preview">${esc(buildDesc(draft)||"Fill in the details above")}</div></div>
+      <div class="form-grid">
+        ${f("mfr","Manufacturer",'placeholder="Lift-All"')}
+        ${draft.editUid?f("serial","Manufacturer serial no.",'placeholder="Optional"'):""}
+        ${f("loc","Storage location","span2 placeholder=\"Bay 2 rack\"")}
+      </div></section>`;
+}
+function vAddSling(){
+  if(!isAdmin()) return `<a class="back" href="#slings">${I.back} Slings</a><div class="banner warn">${I.info}<div><b>Admins only</b><br>Only admins can add slings. In Profile, sign in as an admin to try it.</div></div>`;
+  if(!draft||draft.editUid) draft=newDraft();
+  const steps=["Details","Tag ID","Commission"];
+  let body="";
+  if(addStep===1){
+    body=detailsForm();
+  }else if(addStep===2){
+    const uids=draftUids();
+    body=`<section class="card" style="display:flex;flex-direction:column;gap:16px"><h2>Tag ID</h2>
+      <div class="seg" id="idmode-seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <button data-idm="auto" aria-pressed="${draft.idMode==="auto"}"><b>Generate a new ID</b><small>Next free number: ${ID_PREFIX}${nextNumber()}</small></button>
+        <button data-idm="manual" aria-pressed="${draft.idMode==="manual"}"><b>Use an existing tag</b><small>Scan or type the ID on the tag</small></button></div>
+      ${draft.idMode==="manual"?`<div class="field"><label for="d-manualId">Tag ID</label><input id="d-manualId" data-d="manualId" class="mono" value="${esc(draft.manualId)}" placeholder="Scan now or type, e.g. PR-0300" autocomplete="off">${addErr.manualId?`<span class="err">${esc(addErr.manualId)}</span>`:""}</div>`:""}
+      <label class="check-line"><input type="checkbox" id="pair-box" ${draft.pair?"checked":""}><span><b>Add as a matched pair</b><br><span class="muted small">Creates two slings, -A and -B, with the same details. Each keeps its own serial number and records.</span></span></label>
+      ${!draft.pair?`<div class="field"><label for="d-serial">Manufacturer serial no.</label><input id="d-serial" data-d="serial" value="${esc(draft.serial)}" placeholder="Optional · from the sling's tag" autocomplete="off">${addErr.serial?`<span class="err">${esc(addErr.serial)}</span>`:""}</div>`
+      :`<div class="form-grid">
+        <div class="field"><label for="d-serial">Serial no. · <span class="mono">${esc(uids[0]||"-A")}</span></label><input id="d-serial" data-d="serial" value="${esc(draft.serial)}" placeholder="From the sling's tag" autocomplete="off">${addErr.serial?`<span class="err">${esc(addErr.serial)}</span>`:""}</div>
+        <div class="field"><label for="d-serialB">Serial no. · <span class="mono">${esc(uids[1]||"-B")}</span></label><input id="d-serialB" data-d="serialB" value="${esc(draft.serialB)}" placeholder="From the sling's tag" autocomplete="off">${addErr.serialB?`<span class="err">${esc(addErr.serialB)}</span>`:""}</div>
+      </div>`}
+      <div><div class="eyebrow" style="margin-bottom:8px">Will be created as</div><div class="uid-preview" id="uid-preview">${uids.length?uids.map(u=>`<span>${esc(u)}</span>`).join(""):`<span class="muted">Enter an ID</span>`}</div>${addErr.uids?`<div class="field"><span class="err">${esc(addErr.uids)}</span></div>`:""}</div>
+    </section>`;
+  }else if(addStep===3){
+    const uids=draftUids();
+    body=`<section class="card" style="display:flex;flex-direction:column;gap:16px"><h2>Commission</h2>
+      <div class="form-grid comm-grid">
+        <div class="field"><label for="d-commDate">Date put into service</label><input type="date" id="d-commDate" data-d="commDate" value="${esc(draft.commDate)}">${addErr.commDate?`<span class="err">${esc(addErr.commDate)}</span>`:""}</div>
+        <div class="field"><label>Commissioned by</label><input value="${esc(S.inspector)}" disabled></div>
+      </div>
+      <dl class="review">
+        <dt>Tag ID${uids.length>1?"s":""}</dt><dd class="mono">${uids.map(esc).join(", ")}</dd>
+        <dt>Sling</dt><dd>${esc(KINDS_ADD[draft.kind].label)}</dd>
+        <dt>Description</dt><dd class="mono">${esc(buildDesc(draft))}</dd>
+        <dt>Vertical</dt><dd>${fmtLb(draft.wll)}</dd>
+        <dt>Choke</dt><dd>${fmtLb(draft.choke||calcChoke(draft.wll,draft.family))}</dd>
+        <dt>Basket</dt><dd>${fmtLb(draft.basket||calcBasket(draft.wll))}</dd>
+        ${draft.color?`<dt>Colour</dt><dd>${esc(draft.color)}</dd>`:""}
+        <dt>Manufacturer</dt><dd>${esc(draft.mfr||"—")}</dd>
+        ${uids.map((u,ix)=>`<dt>Serial no.${uids.length>1?" · "+esc(u):""}</dt><dd class="mono">${esc((ix?draft.serialB:draft.serial).trim()||"—")}</dd>`).join("")}
+        <dt>Location</dt><dd>${esc(draft.loc)}</dd>
+      </dl>
+      <div class="banner info">${I.info}<div>The sling goes straight into service. Its first periodic inspection is due ${PERIODIC_DAYS} days after the commissioning date.</div></div>
+    </section>`;
+  }else{
+    const added=addedUids.map(sling).filter(Boolean);
+    return `<div class="page-head"><div><div class="eyebrow">Added</div><h1>${added.length>1?"Pair commissioned":"Sling commissioned"}</h1><p class="muted">${added.map(s=>esc(s.uid)).join(" and ")} ${added.length>1?"are":"is"} now in service. Print the tag${added.length>1?"s":""} below.</p></div></div>
+      <div class="labels">${added.map(labelHTML).join("")}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-primary" href="#sling-${esc(added[0]?added[0].uid:"")}">View sling</a><button class="btn btn-ghost" id="add-another">Add another</button></div>`;
+  }
+  return `
+  <div><a class="back" href="#slings">${I.back} Slings</a><div class="page-head"><div><h1>Add sling</h1><p class="muted">Step ${addStep} of 3</p></div></div></div>
+  <div class="stepper">${steps.map((l,ix)=>`<div class="${ix<addStep?"on":""}">${l}</div>`).join("")}</div>
+  ${body}
+  <div class="sticky-actions">
+    ${addStep>1?`<button class="btn btn-ghost" id="add-back">Back</button>`:`<a class="btn btn-ghost" href="#slings" id="add-cancel">Cancel</a>`}
+    <button class="btn btn-primary btn-lg" id="add-next">${addStep<3?"Continue":I.check+" Commission sling"+(draft.pair?"s":"")}</button>
+  </div>`;
+}
+function validateDetails(){
+  if(!(+draft.wll>0)) addErr.wll="Enter the vertical capacity in pounds.";
+  if(!String(draft.length).trim()) addErr.length="Enter the length.";
+  if(draft.kind!=="round"&&!String(draft.width).trim()) addErr.width=draft.kind==="web"?"Enter the width.":"Enter the size.";
+  if((draft.kind==="round"||draft.kind==="web")&&!draft.color) addErr.color="Pick the colour.";
+  if(!String(draft.loc).trim()) addErr.loc="Enter where it is stored.";
+}
+// Fields shared by add and edit, built from the draft
+function detailFields(){
+  const len=dim(draft.length,"").toLowerCase(), wid=draft.kind==="round"?"—":dim(draft.width,"").toLowerCase();
+  return {name:buildDesc(draft),family:draft.family,kind:draft.kind,wll:+draft.wll,choke:+draft.choke||calcChoke(draft.wll,draft.family),basket:+draft.basket||calcBasket(draft.wll),
+    slingType:draft.kind==="web"?draft.slingType||"":"",plies:draft.kind==="web"?draft.plies||"":"",color:draft.color||"",end:draft.end||"",grade:draft.grade||"",
+    length:len?len+" ft":"",width:wid==="—"?"—":wid?wid+" in":"",material:draft.kind==="chain"?`Alloy steel, Grade ${draft.grade||"100"}`:draft.material,mfr:String(draft.mfr).trim()};
+}
+function validateStep(){
+  addErr={};
+  if(addStep===1){
+    validateDetails();
+  }else if(addStep===2){
+    const uids=draftUids();
+    if(draft.idMode==="manual"&&!draft.manualId.trim()) addErr.manualId="Scan or type the tag ID.";
+    else if(uids.some(u=>sling(u))) addErr.uids=`${uids.filter(u=>sling(u)).join(", ")} already exists. Use a different ID.`;
+    if(draft.pair){
+      const a=String(draft.serial).trim(), b=String(draft.serialB).trim();
+      if(a&&b&&a.toUpperCase()===b.toUpperCase()) addErr.serialB="Each sling has its own serial number. Check the tag on sling B.";
+    }
+    const taken=[String(draft.serial).trim(),draft.pair?String(draft.serialB).trim():""].filter(Boolean).map(x=>[x,S.slings.find(s=>s.serial&&s.serial.toUpperCase()===x.toUpperCase())]).filter(([,s])=>s);
+    taken.forEach(([x,s])=>{ const k=x===String(draft.serial).trim()?"serial":"serialB"; addErr[k]=`Serial ${x} is already on ${s.uid}.`; });
+  }else if(addStep===3){
+    if(!draft.commDate) addErr.commDate="Pick the date it went into service.";
+  }
+  return !Object.keys(addErr).length;
+}
+function commission(){
+  const uids=draftUids();
+  const pairId=draft.pair?uids[0].replace(/-A$/,"").replace(/^(SL|PR)-/,""):"";
+  uids.forEach((uid,ix)=>S.slings.push(Object.assign({uid,pair:pairId},detailFields(),{serial:String(ix?draft.serialB:draft.serial).trim(),loc:draft.loc.trim(),commissionedAt:new Date(draft.commDate+"T09:00:00").getTime(),commissionedBy:S.inspector,status:"active",checkout:null,events:[]})));
+  save(); addedUids=uids; draft=null; addStep=4;
+  toast(uids.length>1?"Pair commissioned":"Sling commissioned");
+}
+
+/* ---------- edit / manage sling (admin) ---------- */
+let manageArm=null, editInsId=null, editTwin=true;
+const isoDay=t=>{const d=new Date(t); return new Date(d.getTime()-d.getTimezoneOffset()*MIN).toISOString().slice(0,10);};
+function editDraft(s){
+  const kind=s.kind||(/round/i.test(s.name)?"round":s.family==="synthetic"?"web":s.family);
+  const d=newDraft(kind);
+  const num=v=>String(v||"").replace(/\s*(in|ft)\.?$/i,"").replace(/^—$/,"");
+  Object.assign(d,{editUid:s.uid,wll:String(s.wll),choke:String(chokeOf(s)),basket:String(basketOf(s)),capEdited:chokeOf(s)!==calcChoke(s.wll,s.family)||basketOf(s)!==calcBasket(s.wll),length:num(s.length),width:num(s.width),
+    color:s.color||"",mfr:s.mfr||"",serial:s.serial||"",loc:s.loc||"",commDate:s.commissionedAt?isoDay(s.commissionedAt):isoDay(Date.now())});
+  if(kind==="web"){ if(s.slingType) d.slingType=s.slingType; if(s.plies) d.plies=s.plies; if(/nylon/i.test(s.material)) d.material="Nylon"; }
+  if(kind==="round"&&/nylon/i.test(s.material)) d.material="Nylon";
+  if(kind==="wire"){ const m=/(XXIP IWRC|EIPS IWRC|IPS IWRC|EIPS FC)/i.exec(s.name+" "+s.material); if(m) d.material=m[1].toUpperCase(); d.end=s.end||WIRE_ENDS.find(e=>s.name.toUpperCase().includes(e))||"EYE & EYE"; }
+  if(kind==="chain"){ d.end=s.end||(/\b(SOS|SOG|DOS|DOG|TOS|TOG|QOS|QOG|SSS)\b/.exec(s.name.toUpperCase())||[])[1]||"SOS"; d.grade=s.grade||(/grade\s*(\d+)/i.exec(s.name+" "+s.material)||[])[1]||"100"; }
+  return d;
+}
+function vEditSling(uid){
+  const s=sling(uid);
+  if(!s) return `<a class="back" href="#slings">${I.back} Slings</a><div class="empty">No sling with ID ${esc(uid)}.</div>`;
+  if(!isAdmin()) return `<a class="back" href="#sling-${esc(uid)}">${I.back} ${esc(uid)}</a><div class="banner warn">${I.info}<div><b>Admins only</b><br>Only admins can edit slings. In Profile, sign in as an admin to try it.</div></div>`;
+  if(!draft||draft.editUid!==uid) draft=editDraft(s);
+  const twin=s.pair?S.slings.find(x=>x.pair===s.pair&&x.uid!==s.uid):null;
+  return `
+  <div><a class="back" href="#sling-${esc(uid)}">${I.back} ${esc(uid)}</a><div class="page-head"><div><div class="eyebrow">Edit sling</div><h1 class="mono">${esc(uid)}</h1><p class="muted">The tag ID can't change. Every edit is logged in the sling's history.</p></div></div></div>
+  ${detailsForm()}
+  <section class="card" style="display:flex;flex-direction:column;gap:16px"><h2>Commissioning</h2>
+    <div class="form-grid comm-grid"><div class="field"><label for="d-commDate">Date put into service</label><input type="date" id="d-commDate" data-d="commDate" value="${esc(draft.commDate)}"></div>
+    <div class="field"><label>Commissioned by</label><input value="${esc(s.commissionedBy||"")}" disabled></div></div>
+    ${twin?`<label class="check-line"><input type="checkbox" id="twin-box" ${editTwin?"checked":""}><span><b>Also update ${esc(twin.uid)}</b><br><span class="muted small">Copies the sling details and capacities to the matching sling. Serial number, location and dates stay separate.</span></span></label>`:""}
+  </section>
+  <div class="sticky-actions"><a class="btn btn-ghost" href="#sling-${esc(uid)}">Cancel</a><button class="btn btn-primary btn-lg" id="edit-save">${I.check} Save changes</button></div>`;
+}
+function logEvent(s,type,note){ (s.events=s.events||[]).push({type,by:S.inspector,at:Date.now(),note:note||""}); }
+function saveEdit(){
+  const s=sling(draft.editUid); if(!s) return;
+  addErr={}; validateDetails();
+  if(Object.keys(addErr).length){ render(); const el=document.querySelector(".field .err"); if(el) el.scrollIntoView({block:"center"}); return; }
+  const fields=detailFields();
+  const changed=["name","wll","choke","basket","loc","serial","mfr","color"].filter(k=>{
+    const nv=k==="loc"||k==="serial"?String(draft[k]).trim():fields[k]; return String(s[k]||"")!==String(nv||"");});
+  Object.assign(s,fields,{serial:String(draft.serial).trim(),loc:String(draft.loc).trim(),commissionedAt:new Date(draft.commDate+"T09:00:00").getTime()});
+  logEvent(s,"edited",changed.length?"Changed: "+changed.map(k=>({name:"description",wll:"vertical",loc:"location"})[k]||k).join(", "):"Details reviewed");
+  const twin=s.pair?S.slings.find(x=>x.pair===s.pair&&x.uid!==s.uid):null;
+  if(twin&&editTwin){ Object.assign(twin,fields); logEvent(twin,"edited",`Details copied from ${s.uid}`); }
+  save(); const uid=s.uid; draft=null; addErr={};
+  toast(twin&&editTwin?`${uid} and ${twin.uid} updated`:`${uid} updated`);
+  location.hash="sling-"+uid;
+}
+function manageCard(s){
+  if(!isAdmin()) return "";
+  const busy=s.checkout||openIns(s.uid);
+  const nIns=insFor(s.uid).length;
+  let confirm="";
+  if(manageArm==="oos") confirm=`<div class="confirm" style="flex-direction:column;align-items:stretch"><b>Take ${esc(s.uid)} out of service?</b><div class="field"><label for="manage-reason">Reason</label><input id="manage-reason" placeholder="e.g. Tag missing, sent for repair, lost"></div><div style="display:flex;gap:10px"><button class="btn btn-danger" id="oos-yes">Take out of service</button><button class="btn btn-ghost" id="manage-no">Cancel</button></div></div>`;
+  else if(manageArm==="reinstate") confirm=`<div class="confirm" style="background:var(--blue-soft);flex-direction:column;align-items:stretch"><b>Return ${esc(s.uid)} to service?</b><span class="small">Only do this after the sling has been repaired or re-certified. The next periodic inspection is due ${PERIODIC_DAYS} days from today.</span><div class="field"><label for="manage-reason">Note</label><input id="manage-reason" placeholder="e.g. Re-certified by manufacturer, cert no."></div><div style="display:flex;gap:10px"><button class="btn btn-primary" id="reinstate-yes">Return to service</button><button class="btn btn-ghost" id="manage-no">Cancel</button></div></div>`;
+  else if(manageArm==="delete") confirm=`<div class="confirm"><span><b>Delete ${esc(s.uid)} for good?</b><br>This also deletes its ${nIns} inspection record${nIns===1?"":"s"}. It can't be undone. To keep the history, take it out of service instead.</span><button class="btn btn-danger" id="delete-yes">Delete sling</button><button class="btn btn-ghost" id="manage-no">Keep</button></div>`;
+  return `<div class="sheet-sec"><div class="sheet-sec-head"><span class="eyebrow">Manage</span><span class="pill t-neutral">Admin</span></div>
+    ${busy?`<div class="muted small">${s.checkout?`Checked out to ${esc(s.checkout.user)}.`:"An inspection is in progress."} Finish it before taking the sling out of service or deleting it.</div>`:""}
+    ${confirm||`<div class="rows menu">
+      <a class="row" href="#edit-${esc(s.uid)}"><span class="ico">${I.edit}</span><span class="row-main"><span class="row-title">Edit details</span><span class="row-sub">Size, capacity, colour, location</span></span><span class="row-end">${I.chev}</span></a>
+      ${s.status==="removed"
+        ?`<button class="row" data-manage="reinstate"><span class="ico">${I.ret}</span><span class="row-main"><span class="row-title">Return to service</span><span class="row-sub">After repair or re-certification</span></span></button>`
+        :`<button class="row" data-manage="oos" ${busy?"disabled":""}><span class="ico" style="color:var(--accent)">${I.alert}</span><span class="row-main"><span class="row-title">Take out of service</span><span class="row-sub">Keeps the history, blocks use</span></span></button>`}
+      <button class="row danger" data-manage="delete" ${busy?"disabled":""}><span class="ico">${I.trash}</span><span class="row-main"><span class="row-title">Delete sling</span><span class="row-sub">Removes it and all its records</span></span></button></div>`}
+  </div>`;
+}
+function sheetHTML(s){
+  const days=s.commissionedAt?Math.max(0,Math.floor((Date.now()-s.commissionedAt)/DAY)):null;
+  const keepMode=labelMode; labelMode="both"; const lab=labelHTML(s); labelMode=keepMode;
+  return `<div class="sheet-backdrop" data-close-sheet></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-label="${esc(s.uid)} details">
+    <div class="sheet-grip" data-close-sheet></div>
+    <div class="sheet-head"><div style="min-width:0"><div class="eyebrow">Sling</div><div class="uid-big" style="font-size:1.3rem">${esc(s.uid)}</div></div><button class="icon-btn" data-close-sheet aria-label="Close">${I.x}</button></div>
+    <div class="sheet-sec"><span class="eyebrow">Put into service</span>
+      <dl class="review"><dt>Commissioned</dt><dd>${s.commissionedAt?fmtDate(s.commissionedAt):"Not recorded"}</dd>
+      <dt>By</dt><dd>${esc(s.commissionedBy||"Not recorded")}</dd>
+      <dt>In service for</dt><dd>${days==null?"—":days+" days"}</dd>
+      <dt>Serial no.</dt><dd class="mono">${esc(s.serial||"—")}</dd></dl></div>
+    <div class="sheet-sec"><div class="sheet-sec-head"><span class="eyebrow">Tag label</span><button class="btn btn-ghost" id="dl-one" hidden>${I.download} Download label</button></div>${lab}</div>
+    ${manageCard(s)}
+  </section>`;
+}
+function manageAction(kind){
+  const s=sling(route.slice(6)); if(!s) return;
+  const note=(($("#manage-reason")||{}).value||"").trim();
+  if(kind==="oos"){ if(s.checkout||openIns(s.uid)) return; s.status="removed"; logEvent(s,"removed",note||"No reason given"); toast(`${s.uid} taken out of service`); }
+  else if(kind==="reinstate"){ s.status="active"; logEvent(s,"reinstated",note); toast(`${s.uid} returned to service`); }
+  else if(kind==="delete"){ if(s.checkout||openIns(s.uid)) return; S.slings=S.slings.filter(x=>x!==s); S.inspections=S.inspections.filter(i=>i.uid!==s.uid);
+    manageArm=null; save(); toast(`${s.uid} deleted`); location.hash="slings"; return; }
+  manageArm=null; save(); keepScroll(render);
+}
+
+/* ---------- labels ---------- */
+let labelMode="both";
+function qrSvg(text){ try{ const q=qrcode(0,"M"); q.addData(text); q.make(); return q.createSvgTag({cellSize:4,margin:0,scalable:true}); }catch(e){ return ""; } }
+function c128Svg(text){ try{ const el=document.createElementNS("http://www.w3.org/2000/svg","svg"); JsBarcode(el,text,{format:"CODE128",displayValue:false,height:56,margin:0,width:2,background:"#ffffff",lineColor:"#000000"}); el.setAttribute("preserveAspectRatio","none"); return el.outerHTML; }catch(e){ return ""; } }
+function labelHTML(s){
+  return `<div class="label"><div class="label-top"><div><div class="luid">${esc(s.uid)}</div><div class="lname">${esc(titleOf(s))}</div></div><span class="wll">WLL ${fmtLb(s.wll)}</span></div>
+  <div class="codes">${labelMode!=="c128"?`<div class="qr">${qrSvg(s.uid)}</div>`:""}${labelMode!=="qr"?`<div class="c128">${c128Svg(s.uid)}</div>`:""}</div></div>`;
+}
+function vLabels(){
+  return `
+  <a class="back" href="#profile">${I.back} Profile</a>
+  <div class="page-head"><div><h1>Tag labels</h1><p class="muted">One unique code per sling. QR is best for the tablet camera, and Code 128 works with any traditional scanner.</p></div>
+    <button class="btn btn-primary" id="dl-btn" hidden>${I.download} Download printable sheet</button></div>
+  ${S.slings.length?`<div class="chips" id="label-chips">${[["both","QR + Code 128"],["qr","QR only"],["c128","Code 128 only"]].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${labelMode===k}">${l}</button>`).join("")}</div>`:""}
+  ${S.slings.length?`<div class="labels">${S.slings.map(labelHTML).join("")}</div>`:emptyState(I.tag,"No labels yet","Labels appear here once slings are added.",isAdmin()?`<a class="btn btn-primary" href="#add-sling">${I.plus} Add sling</a>`:"")}`;
+}
+function printableSheet(list=S.slings){
+  const cards=list.map(s=>`<div class="l"><div class="t"><div><div class="u">${esc(s.uid)}</div><div class="n">${esc(titleOf(s))}</div></div><div class="w">WLL ${fmtLb(s.wll)}</div></div><div class="c">${labelMode!=="c128"?`<div class="q">${qrSvg(s.uid)}</div>`:""}${labelMode!=="qr"?`<div class="b">${c128Svg(s.uid)}</div>`:""}</div></div>`).join("");
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Sling tag labels</title><style>
+  @page{size:letter;margin:0.5in}body{font-family:Arial,Helvetica,sans-serif;margin:0;color:#000}
+  .g{display:grid;grid-template-columns:repeat(2,1fr);gap:0.2in}.l{border:1px dashed #999;padding:0.15in;break-inside:avoid;display:flex;flex-direction:column;gap:0.1in}
+  .t{display:flex;justify-content:space-between;gap:8px}.u{font-family:Consolas,monospace;font-weight:700;font-size:14pt}.n{font-size:9pt;color:#444}.w{font-family:Consolas,monospace;font-size:9pt;border:1px solid #000;padding:2px 5px;height:fit-content}
+  .c{display:flex;gap:0.15in;align-items:center}.q svg{width:1in;height:1in;display:block}.b{flex:1}.b svg{width:100%;height:0.7in;display:block}
+  </style></head><body><div class="g">${cards}</div></body></html>`;
+}
+
+/* ---------- router ---------- */
+let route="";
+function render(){
+  route=(location.hash||"#dashboard").slice(1)||"dashboard";
+  const v=$("#view");
+  if(needsSetup()){ $("#nav").innerHTML=""; $("#tabbar").innerHTML=""; $("#acct-rail").innerHTML=""; v.innerHTML=vWelcome(); return; }
+  renderNav(route);
+  if(route==="dashboard") v.innerHTML=vDashboard();
+  else if(route==="scan"){ history.replaceState(null,"","#dashboard"); route="dashboard"; renderNav(route); v.innerHTML=vDashboard(); setTimeout(openLiveCam,0); }
+  else if(route==="slings"){ v.innerHTML=vSlings(); fillSlingList(); }
+  else if(route==="add-sling") v.innerHTML=vAddSling();
+  else if(route==="log") v.innerHTML=vLog();
+  else if(route==="labels"){ v.innerHTML=vLabels(); if(S.slings.length) setupDownload(); }
+  else if(route==="profile") v.innerHTML=vProfile();
+  else if(route==="users") v.innerHTML=vUsers();
+  else if(route.startsWith("sling-")){ v.innerHTML=vSling(route.slice(6)); if(infoOpen){ const s=sling(route.slice(6)); if(s) setupDownload("dl-one",()=>({filename:`label-${s.uid}.html`,data:printableSheet([s])})); } }
+  else if(route.startsWith("edit-")) v.innerHTML=vEditSling(route.slice(5));
+  else if(route.startsWith("inspect-")) v.innerHTML=vInspect(route.slice(8));
+  else v.innerHTML=vDashboard();
+  tick();
+}
+window.addEventListener("hashchange",()=>{
+  startKind=null; startUser=""; startErr=""; cancelArm=false; infoOpen=false; manageArm=null; editInsId=null; userErr=""; userDelArm=null;
+  if(!location.hash.startsWith("#edit-")&&draft&&draft.editUid){ draft=null; editTwin=true; }
+  if(location.hash==="#add-sling"&&addStep===4){ addStep=1; draft=null; }
+  if(location.hash!=="#add-sling"){ addErr={}; }
+  render(); window.scrollTo(0,0);
+});
+
+/* ---------- interactions ---------- */
+document.addEventListener("click",e=>{
+  const a=e.target.closest("a[data-filter]");
+  if(a){ slingFilter.f=a.dataset.filter; }
+  if(e.target.closest("[data-close-sheet]")){ closeSheet(); return; }
+  const t=e.target.closest("button"); if(!t) return;
+  if(t.hasAttribute("data-reset")){ if(t.dataset.arm){ const keep=me(); S=freshState(); S.users=[{name:keep.name,role:"admin"}]; S.inspector=keep.name; save(); draft=null; addStep=1; location.hash="dashboard"; render(); toast("All data cleared"); } else { t.dataset.arm="1"; t.textContent="Tap again to reset"; setTimeout(()=>{delete t.dataset.arm; t.textContent="Clear all data";},3000);} return; }
+  if(t.id==="info-btn"){ infoOpen=!infoOpen; manageArm=null; keepScroll(render); return; }
+  if(t.dataset.themeOpt){ theme=t.dataset.themeOpt; try{ localStorage.setItem(THEME_KEY,theme); }catch(err){} applyTheme(); keepScroll(render); return; }
+  if(t.dataset.userDel){ userDelArm=t.dataset.userDel; keepScroll(render); return; }
+  if(t.hasAttribute("data-user-del-no")){ userDelArm=null; keepScroll(render); return; }
+  if(t.dataset.userDelYes){ const n=t.dataset.userDelYes; if(isAdmin()&&n!==S.inspector){ S.users=S.users.filter(u=>u.name!==n); save(); toast(`${n} removed`); } userDelArm=null; keepScroll(render); return; }
+  if(t.closest("#kind-seg")){ startKind=t.dataset.k; startErr=""; keepScroll(render); return; }
+  if(t.id==="start-btn"){ startInspection(route.slice(6)); return; }
+  if(t.closest(".pf")){ const i=curIns(); if(!i) return; i.items[t.dataset.k]=t.dataset.v; save(); keepScroll(render); return; }
+  if(t.id==="complete-btn"){ completeInspection(); return; }
+  if(t.id==="cancel-btn"){ cancelArm=true; render(); return; }
+  if(t.id==="cancel-no"){ cancelArm=false; render(); return; }
+  if(t.id==="cancel-yes"){ const i=curIns(); S.inspections=S.inspections.filter(x=>x!==i); save(); cancelArm=false; toast("Inspection discarded"); location.hash="sling-"+i.uid; return; }
+  if(t.closest("#sling-chips")){ slingFilter.f=t.dataset.f; document.querySelectorAll("#sling-chips .chip").forEach(c=>c.setAttribute("aria-pressed",c===t)); fillSlingList(); tick(); return; }
+  if(t.closest("#log-chips")){ logFilter=t.dataset.f; render(); return; }
+  if(t.closest("#label-chips")){ labelMode=t.dataset.f; render(); return; }
+  
+  if(t.id==="edit-save"){ saveEdit(); return; }
+  if(t.dataset.manage){ manageArm=t.dataset.manage; keepScroll(render); const r=$("#manage-reason"); if(r) r.focus(); return; }
+  if(t.id==="manage-no"){ manageArm=null; keepScroll(render); return; }
+  if(t.id==="oos-yes"){ manageAction("oos"); return; }
+  if(t.id==="reinstate-yes"){ manageAction("reinstate"); return; }
+  if(t.id==="delete-yes"){ manageAction("delete"); return; }
+  if(t.dataset.editIns){ editInsId=t.dataset.editIns; keepScroll(render); return; }
+  if(t.id==="ins-cancel"){ editInsId=null; keepScroll(render); return; }
+  if(t.id==="ins-save"){ const i=S.inspections.find(x=>x.id===t.dataset.id); if(i){ const u=$("#ins-user").value.trim(), n=$("#ins-notes").value;
+      if(u!==i.user||n!==i.notes){ i.user=u; i.notes=n; i.correctedBy=S.inspector; i.correctedAt=Date.now(); save(); toast("Record corrected"); } }
+    editInsId=null; keepScroll(render); return; }
+  if(t.closest("#kind-add-seg")){ const keep={mfr:draft.mfr,serial:draft.serial,serialB:draft.serialB,loc:draft.loc,length:draft.length,editUid:draft.editUid,commDate:draft.commDate}; draft=Object.assign(newDraft(t.dataset.kind),keep); addErr={}; render(); return; }
+  if(t.closest("#idmode-seg")){ draft.idMode=t.dataset.idm; addErr={}; render(); if(draft.idMode==="manual"){ const m=$("#d-manualId"); if(m) m.focus(); } return; }
+  if(t.id==="add-next"){ if(!validateStep()){ render(); return; } if(addStep<3){ addStep++; render(); window.scrollTo(0,0); } else { commission(); render(); window.scrollTo(0,0); } return; }
+  if(t.id==="add-back"){ addErr={}; addStep--; render(); return; }
+  if(t.id==="add-another"){ addStep=1; draft=null; render(); return; }
+});
+document.addEventListener("change",e=>{
+  const sel=e.target.closest("[data-acct]");
+  if(sel){ S.inspector=sel.value; save(); render(); toast(`Signed in as ${S.inspector} · ${ROLES[me().role]}`); return; }
+  if(e.target.dataset&&e.target.dataset.userRole){ const u=S.users.find(x=>x.name===e.target.dataset.userRole); if(u&&isAdmin()&&u.name!==S.inspector){ u.role=e.target.value; save(); toast(`${u.name} is now ${ROLES[u.role]}`); keepScroll(render); } return; }
+  if(e.target.id==="new-role"){ newRole=e.target.value; }
+  if(e.target.id==="user-field"){ startUser=e.target.value; if(startUser&&startErr){ startErr=""; keepScroll(render); } }
+  if(e.target.id==="pair-box"){ draft.pair=e.target.checked; render(); }
+  if(e.target.id==="twin-box"){ editTwin=e.target.checked; }
+});
+document.addEventListener("input",e=>{
+  if(e.target.id==="sling-q"){ slingFilter.q=e.target.value; fillSlingList(); tick(); }
+  if(e.target.id==="notes"){ const i=curIns(); if(i){ i.notes=e.target.value; save(); } }
+  if(e.target.id==="user-field"){ startUser=e.target.value; }
+  if(e.target.dataset&&e.target.dataset.d&&draft){ const k=e.target.dataset.d; draft[k]=e.target.value;
+    if(k==="choke"||k==="basket") draft.capEdited=true;
+    if(k==="wll") autoCaps();
+    if(k==="color"&&draft.kind==="round"&&ROUND_COLORS[draft.color]){ draft.wll=String(ROUND_COLORS[draft.color]); autoCaps(); }
+    if(addStep===1||draft.editUid) syncDerived();
+    if(e.target.dataset.d==="manualId"){ const p=$("#uid-preview"); if(p){ const u=draftUids(); p.innerHTML=u.length?u.map(x=>`<span>${esc(x)}</span>`).join(""):`<span class="muted">Enter an ID</span>`; } } }
+});
+document.addEventListener("submit",e=>{
+
+  if(e.target.id==="user-form"){ e.preventDefault(); addUser(); }
+  if(e.target.id==="setup-form"){ e.preventDefault(); finishSetup(); }
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&infoOpen) closeSheet(); });
+function closeSheet(){ infoOpen=false; manageArm=null; keepScroll(render); }
+function keepScroll(fn){ const y=window.scrollY; fn(); window.scrollTo(0,y); }
+function curIns(){ return route.startsWith("inspect-")?S.inspections.find(x=>x.id===route.slice(8)):null; }
+
+function startInspection(uid){
+  const s=sling(uid); if(!s||openIns(uid)||s.status==="removed") return;
+  const kind=startKind||"pre-use";
+  const user=startUser.trim();
+  if(kind!=="periodic"&&!user){ startErr="Choose the person using the sling."; keepScroll(render); const f=$("#user-field"); if(f) f.focus(); return; }
+  if(kind==="return"&&!s.checkout) return;
+  if(kind!=="return"&&s.checkout) return;
+  const id="i"+(S.nextId++);
+  S.inspections.push({id,uid,kind,inspector:S.inspector,user,startedAt:Date.now(),completedAt:null,result:null,items:{},notes:""});
+  save(); toast(`${KINDS[kind].label} inspection started · ${fmtTime(Date.now())}`);
+  location.hash="inspect-"+id;
+}
+function completeInspection(){
+  const i=curIns(); if(!i) return; const s=sling(i.uid);
+  const list=CHECKS[s.family]; if(list.some(([k])=>!i.items[k])) return;
+  i.completedAt=Date.now(); i.result=list.some(([k])=>i.items[k]==="fail")?"fail":"pass";
+  let msg;
+  if(i.kind==="return"){ s.checkout=null; }
+  if(i.result==="fail"){ s.status="removed"; s.checkout=null; msg=`${s.uid} failed · marked out of service`; }
+  else if(i.kind==="pre-use"){ s.checkout={user:i.user,since:i.completedAt,insId:i.id}; msg=`${s.uid} checked out to ${i.user}`; }
+  else if(i.kind==="return"){ msg=`${s.uid} checked back in`; }
+  else msg=`${s.uid} passed · took ${dur(i.startedAt,i.completedAt)}`;
+  save(); toast(msg);
+  location.hash="sling-"+s.uid;
+}
+
+/* ---------- scanning ---------- */
+function normalize(raw){ return String(raw||"").trim().toUpperCase().replace(/\s+/g,""); }
+// Show a scan problem in the scanner if it is open, otherwise as a toast.
+function scanNote(text,tone){ if($("#cam")) camMsg(text,tone); else toast(text); }
+// Returns true when the scan opened something.
+function handleScan(raw,source){
+  const uid=normalize(raw);
+  // While adding a sling with an existing tag, a scan fills the tag ID field.
+  if(route==="add-sling"&&draft&&addStep===2&&draft.idMode==="manual"){ closeLiveCam(); draft.manualId=uid; render(); return true; }
+  if(!uid){ scanNote("Type or scan a sling ID.","err"); return false; }
+  const s=sling(uid);
+  if(!s){ scanNote(`No sling found with ID “${uid}”. Check the tag, or ask an admin to add it.`,"err"); return false; }
+  closeLiveCam();
+  const open=openIns(uid);
+  toast(`${source}: ${uid}`);
+  location.hash=open?"inspect-"+open.id:"sling-"+uid;
+  return true;
+}
+// USB / Bluetooth scanners type fast and end with Enter.
+let kbBuf="", kbLast=0;
+document.addEventListener("keydown",e=>{
+  const tag=(e.target.tagName||"").toLowerCase();
+  if(tag==="textarea"||tag==="input"&&e.target.id!=="d-manualId") return;
+  if(e.target.id==="d-manualId"&&e.key==="Enter"){ e.preventDefault(); return; }
+  if(e.target.id==="d-manualId") return;
+  const now=performance.now();
+  if(now-kbLast>80) kbBuf="";
+  kbLast=now;
+  if(e.key==="Enter"){ if(kbBuf.length>=4){ e.preventDefault(); handleScan(kbBuf,"Scanner"); } kbBuf=""; return; }
+  if(e.key.length===1) kbBuf+=e.key;
+});
+// Camera: decode a still photo
+$("#cam-input").addEventListener("change",async e=>{
+  const f=e.target.files&&e.target.files[0]; e.target.value=""; if(!f) return;
+  scanNote("Reading the photo…","");
+  let text=null; try{ text=await decodeImage(f); }catch(err){}
+  if(text) handleScan(text,"Photo");
+  else scanNote("Couldn't find a code in that photo. Fill the frame with the tag, avoid glare, and try again.","err");
+});
+async function decodeImage(file){
+  const img=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=URL.createObjectURL(file); });
+  for(const max of [1600,1000,2200]){
+    const scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement("canvas"); c.width=Math.round(img.naturalWidth*scale); c.height=Math.round(img.naturalHeight*scale);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    if("BarcodeDetector" in window){ try{ const r=await new BarcodeDetector({formats:["qr_code","code_128"]}).detect(c); if(r.length) return r[0].rawValue; }catch(e){} }
+    if(window.ZXing){
+      try{
+        const hints=new Map();
+        hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.QR_CODE,ZXing.BarcodeFormat.CODE_128]);
+        hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+        const r=await new ZXing.BrowserMultiFormatReader(hints).decodeFromImageUrl(c.toDataURL("image/png"));
+        if(r) return r.getText();
+      }catch(e){}
+    }
+  }
+  throw new Error("no code");
+}
+
+/* ---------- live camera ---------- */
+let cam=null;
+const PHOTO_ICO='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>';
+const KEY_ICO='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>';
+// The scanner opens over whatever page you're on. Closing it leaves you where you were.
+function camShell(){
+  let el=$("#cam"); if(el) return el;
+  el=document.createElement("div"); el.id="cam"; el.className="cam";
+  el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label","Scan a tag");
+  el.innerHTML=`<div class="cam-stage" id="cam-stage"></div>
+    <div class="cam-top"><b>Scan a tag</b><button class="cam-btn" data-cam="torch" aria-pressed="false" hidden>Light</button><button class="cam-btn" data-cam="close" aria-label="Close scanner">✕ Close</button></div>
+    <div class="cam-bottom">
+      <p class="cam-msg" id="cam-msg" role="status" aria-live="polite"></p>
+      <form class="cam-type" id="cam-type" autocomplete="off" hidden><input id="cam-uid" placeholder="Type a sling ID, e.g. PR-0001" spellcheck="false" autocapitalize="characters" aria-label="Sling ID"><button class="cam-btn solid" type="submit">Open</button></form>
+      <div class="cam-actions"><button class="cam-btn" data-cam="photo">${PHOTO_ICO} Photos</button><button class="cam-btn" data-cam="type" aria-expanded="false">${KEY_ICO} Type ID</button></div>
+      <p class="cam-hint">A USB or Bluetooth barcode scanner works while this is open.</p>
+    </div>`;
+  document.body.appendChild(el); return el;
+}
+function camMsg(text,tone=""){ const m=$("#cam-msg"); if(m){ m.textContent=text; m.className="cam-msg"+(tone?" "+tone:""); } }
+function openLiveCam(){ camShell(); startStream(); }
+async function startStream(){
+  stopStream();
+  const stage=$("#cam-stage"); if(!stage) return;
+  stage.innerHTML=""; $("#cam").classList.remove("found","nocam");
+  const md=navigator.mediaDevices;
+  if(!md||!md.getUserMedia){ noCam("The live camera isn't available here. Pick a photo of the tag or type its ID."); return; }
+  camMsg("Starting the camera…");
+  const token={}; cam={token,done:false}; 
+  let stream;
+  try{ stream=await md.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1920},height:{ideal:1080}},audio:false}); }
+  catch(err){
+    if(!cam||cam.token!==token) return;
+    cam=null;
+    const name=err&&err.name;
+    noCam(name==="NotAllowedError"?"Camera access is off for this site. Turn it on in Settings › Safari › Camera, or pick a photo of the tag.":
+          name==="NotFoundError"?"No camera found on this device. Pick a photo of the tag or type its ID.":
+          "The live camera isn't available here. Pick a photo of the tag or type its ID.");
+    return;
+  }
+  if(!cam||cam.token!==token||!$("#cam")){ stream.getTracks().forEach(t=>t.stop()); return; }
+  const track=stream.getVideoTracks()[0];
+  stage.innerHTML=`<video playsinline muted autoplay></video><div class="cam-frame" aria-hidden="true"></div>`;
+  const video=stage.querySelector("video"); video.srcObject=stream;
+  try{ await video.play(); }catch(e){}
+  Object.assign(cam,{stream,track,video,timer:0,busy:false,detector:null,torchOn:false,n:0,lastBad:"",lastBadAt:0});
+  let torch=false; try{ torch=!!(track.getCapabilities&&track.getCapabilities().torch); }catch(e){}
+  const tb=$('[data-cam="torch"]'); if(tb){ tb.hidden=!torch; tb.setAttribute("aria-pressed","false"); }
+  if("BarcodeDetector" in window){
+    try{ const f=await BarcodeDetector.getSupportedFormats(); const want=["qr_code","code_128"].filter(x=>f.includes(x)); if(want.length) cam.detector=new BarcodeDetector({formats:want}); }catch(e){}
+  }
+  camMsg("Hold the tag inside the frame. It scans by itself.");
+  camTick();
+}
+function noCam(msg){ const el=$("#cam"); if(el) el.classList.add("nocam"); camMsg(msg); }
+function stopStream(){
+  if(cam){ clearTimeout(cam.timer); cam.done=true; try{ cam.stream&&cam.stream.getTracks().forEach(t=>t.stop()); }catch(e){} cam=null; }
+}
+function closeLiveCam(){ stopStream(); const el=$("#cam"); if(el) el.remove(); }
+const camCanvas=document.createElement("canvas");
+let zxReader=null;
+function zxDecode(canvas,hard){
+  if(!window.ZXing) return null;
+  if(!zxReader){ zxReader=new ZXing.MultiFormatReader(); }
+  const hints=new Map();
+  hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.QR_CODE,ZXing.BarcodeFormat.CODE_128]);
+  if(hard) hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+  try{ const bmp=new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(canvas))); return zxReader.decode(bmp,hints).getText(); }
+  catch(e){ return null; }
+}
+async function camTick(){
+  if(!cam||cam.done||!cam.video) return;
+  const v=cam.video;
+  if(!cam.busy&&v.readyState>=2&&v.videoWidth){
+    cam.busy=true; cam.n++;
+    let text=null;
+    try{
+      if(cam.detector){ const r=await cam.detector.detect(v); if(r.length) text=r[0].rawValue; }
+      else{
+        // Alternate between the framed centre (fast) and the full picture.
+        const full=cam.n%3===0, W=v.videoWidth, H=v.videoHeight;
+        const sw=full?W:Math.round(W*.7), sh=full?H:Math.round(H*.6), sx=(W-sw)/2, sy=(H-sh)/2;
+        const scale=Math.min(1,1000/sw);
+        camCanvas.width=Math.round(sw*scale); camCanvas.height=Math.round(sh*scale);
+        camCanvas.getContext("2d",{willReadFrequently:true}).drawImage(v,sx,sy,sw,sh,0,0,camCanvas.width,camCanvas.height);
+        text=zxDecode(camCanvas,full);
+      }
+    }catch(e){}
+    if(!cam||cam.done) return;
+    cam.busy=false;
+    // Don't repeat the same unknown code over and over.
+    if(text&&!(text===cam.lastBad&&Date.now()-cam.lastBadAt<4000)){
+      const el=$("#cam"); el&&el.classList.add("found");
+      if(navigator.vibrate) try{ navigator.vibrate(60); }catch(e){}
+      if(handleScan(text,"Camera")) return;
+      if(cam){ cam.lastBad=text; cam.lastBadAt=Date.now(); }
+      setTimeout(()=>{ const el=$("#cam"); el&&el.classList.remove("found"); },600);
+    }
+  }
+  if(cam&&!cam.done) cam.timer=setTimeout(camTick,cam.detector?120:180);
+}
+document.addEventListener("click",async e=>{
+  // Every "Scan" link (tab bar, side menu, dashboard) opens the scanner in place.
+  const scanLink=e.target.closest&&e.target.closest('a[href="#scan"]');
+  if(scanLink){ e.preventDefault(); openLiveCam(); return; }
+  const b=e.target.closest&&e.target.closest("[data-cam]"); if(!b) return;
+  const k=b.dataset.cam;
+  if(k==="close") closeLiveCam();
+  else if(k==="photo") $("#cam-input").click();
+  else if(k==="type"){ const f=$("#cam-type"); f.hidden=!f.hidden; b.setAttribute("aria-expanded",String(!f.hidden)); if(!f.hidden) $("#cam-uid").focus(); }
+  else if(k==="torch"&&cam&&cam.track){ cam.torchOn=!cam.torchOn; try{ await cam.track.applyConstraints({advanced:[{torch:cam.torchOn}]}); b.setAttribute("aria-pressed",String(cam.torchOn)); }catch(err){ cam.torchOn=false; b.hidden=true; } }
+});
+document.addEventListener("submit",e=>{ if(e.target.id==="cam-type"){ e.preventDefault(); handleScan($("#cam-uid").value,"Typed"); } });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("#cam")) closeLiveCam(); });
+window.addEventListener("hashchange",()=>{ if($("#cam")) closeLiveCam(); });
+// Pause the camera when the app goes to the background (or the photo picker opens) and resume after.
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden) stopStream();
+  else if($("#cam")&&!cam&&!$("#cam").classList.contains("nocam")) startStream();
+});
+/* ---------- installable app (PWA) ---------- */
+// Only the hosted copy links a manifest; the claude.ai demo skips this.
+if("serviceWorker" in navigator && document.querySelector('link[rel="manifest"]') && /^https?:$/.test(location.protocol)){
+  window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
+}
+
+/* ---------- downloads ---------- */
+async function setupDownload(id="dl-btn",make=()=>({filename:"sling-tag-labels.html",data:printableSheet()})){
+  const btn=$("#"+id); if(!btn||!window.claude||!window.claude.use) return;
+  let dl=null; try{ dl=await window.claude.use("downloads"); }catch(e){}
+  if(!dl||!document.body.contains(btn)) return;
+  btn.hidden=false;
+  btn.onclick=async()=>{
+    try{ await dl.save(make()); toast("Saved. Open the file in a browser and print."); }
+    catch(err){ if(err&&err.code==="declined") return; if(err&&err.code==="rate_limited"){toast("A save prompt is already open.");return;} btn.hidden=true; toast("Saving isn't available here."); }
+  };
+}
+
+/* ---------- live timers ---------- */
+function tick(){
+  document.querySelectorAll("[data-since]").forEach(el=>el.textContent=ago(+el.dataset.since));
+  document.querySelectorAll("[data-start]").forEach(el=>el.textContent=clock(Date.now()-(+el.dataset.start)));
+}
+setInterval(tick,1000);
+
+render();
+})();
+</script>
+
+</body>
+</html>
