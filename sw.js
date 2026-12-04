@@ -1,6 +1,6 @@
 ﻿// Inspections service worker: lets the app open with no signal.
 // Bump VERSION whenever you upload a new index.html so tablets pick it up.
-const VERSION = "inspections-v7";
+const VERSION = "inspections-v11";
 
 const SHELL = [
   "./",

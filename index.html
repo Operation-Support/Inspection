@@ -81,7 +81,12 @@ button{cursor:pointer}
 .brand-mark{width:34px;height:34px;border-radius:8px;display:block;flex:none}.brand-mark .app-icon{width:100%;height:100%;display:block}.brand-mark{box-shadow:0 0 0 1px var(--line)}
 .brand b{font-family:var(--font-display);font-size:1.05rem}
 .nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--r-md);color:var(--fg-2);text-decoration:none;font-weight:500}
-.nav a:hover{background:var(--surface-2);color:var(--fg)}
+@media (hover:hover){.nav a:hover{background:var(--surface-2);color:var(--fg)}}
+/* No grey tap square on iPad/Android; touch screens don't keep a stuck hover state. */
+html{-webkit-tap-highlight-color:transparent}
+a,button,label,.row,.tabbar a,.nav a{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+.tabbar a:focus,.nav a:focus,.tabbar a:focus-visible{outline:none}
+.tabbar a:active .bubble,.tabbar a:active svg{transform:scale(.94);transition:transform .08s}
 .nav a[aria-current="page"]{background:var(--primary);color:var(--on-primary)}
 .nav svg{width:20px;height:20px;flex:none}
 .acct{margin-top:auto;padding:12px;border-radius:var(--r-md);background:var(--surface-2);font-size:.8rem;display:flex;flex-direction:column;gap:6px}
@@ -104,6 +109,13 @@ main{min-width:0;padding-block:24px 48px;padding-left:max(16px,env(safe-area-ins
   .tabbar a[aria-current="page"]{color:var(--fg)}
   .tabbar svg{width:22px;height:22px}
   .tabbar .scan-tab span.bubble{width:46px;height:46px;margin-top:-22px;border-radius:50%;background:var(--action);color:var(--on-action);display:grid;place-items:center;box-shadow:0 4px 14px rgba(31,111,178,.35)}
+  /* Keep the tab bar pinned to the bottom: no rubber-band drag, its own layer, and hidden while the keyboard is up
+     (otherwise iPad/Android float it above the keyboard and it moves as the page scrolls). */
+  html,body{overscroll-behavior-y:none}
+  .tabbar{transform:translateZ(0);-webkit-transform:translateZ(0);will-change:transform}
+  body.kb-open .tabbar{display:none}
+  body.kb-open main{padding-bottom:24px}
+  body.kb-open .sticky-actions{bottom:0!important}
 }
 
 @media (orientation:portrait) and (min-width:701px) and (max-width:1180px){
@@ -160,7 +172,7 @@ main{min-width:0;padding-block:24px 48px;padding-left:max(16px,env(safe-area-ins
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:8px;border:1px solid transparent;font-weight:600;font-size:.9rem;text-decoration:none;white-space:nowrap}
 .btn svg{width:18px;height:18px}
-.btn-primary{background:var(--primary);color:var(--on-primary)}
+.btn-primary{background:var(--action);color:var(--on-action)}
 .btn-primary:disabled{opacity:.35;cursor:not-allowed}
 .btn-ghost{background:var(--surface);border-color:var(--line);color:var(--fg)}
 .btn-danger{background:var(--err);color:#fff}
@@ -185,7 +197,7 @@ main{min-width:0;padding-block:24px 48px;padding-left:max(16px,env(safe-area-ins
 /* scan hero */
 .btn-action{background:var(--action);color:var(--on-action)}
 .nav a.nav-scan{background:var(--action);color:var(--on-action)}
-.nav a.nav-scan:hover{background:var(--action);color:var(--on-action);filter:brightness(1.08)}
+@media (hover:hover){.nav a.nav-scan:hover{background:var(--action);color:var(--on-action);filter:brightness(1.08)}}
 .scan-hero{background:var(--action);color:var(--on-action);border-radius:var(--r-lg);padding:22px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
 .scan-hero h2{font-size:1.3rem}
 .scan-hero p{margin:6px 0 0;opacity:.7;font-size:.9rem;max-width:48ch}
@@ -196,7 +208,7 @@ main{min-width:0;padding-block:24px 48px;padding-left:max(16px,env(safe-area-ins
 /* list rows */
 .rows{display:flex;flex-direction:column;gap:8px}
 .row{display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px 12px 0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);text-decoration:none;color:inherit;overflow:hidden}
-.row:hover{border-color:var(--hint)}
+@media (hover:hover){.row:hover{border-color:var(--hint)}}
 .row .bar{align-self:stretch;margin-left:-1px;border-radius:0 3px 3px 0;background:var(--line)}
 .bar.t-err{background:var(--err)} .bar.t-warn{background:var(--accent)} .bar.t-info{background:var(--secondary)} .bar.t-ok{background:var(--ok)} .bar.t-neutral{background:var(--hint)} .bar.t-inuse{background:var(--ok)} .bar.t-svc{background:var(--blue)}
 .row-main{min-width:0;display:flex;flex-direction:column;gap:3px}
@@ -245,7 +257,9 @@ main{min-width:0;padding-block:24px 48px;padding-left:max(16px,env(safe-area-ins
 .field input,.field select{height:56px;min-height:56px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-md);background-color:var(--surface-2);width:100%;max-width:100%;min-width:0;display:block;font-size:1rem;line-height:1.2}
 .field select,.field input[type="date"]{-webkit-appearance:none;appearance:none}
 .field select{padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:18px}
-.field input[type="date"]::-webkit-date-and-time-value{text-align:left;margin:0}
+.field input[type="date"]{display:flex;align-items:center;justify-content:flex-start;font-family:var(--font-body);font-size:1.0625rem;line-height:normal;text-align:left;padding-top:0;padding-bottom:0}
+.field input[type="date"]::-webkit-date-and-time-value{text-align:left;margin:0;padding:0;line-height:54px;min-height:54px}
+.field input[type="date"]::-webkit-datetime-edit{padding:0;line-height:normal}
 .field input[type="date"]::-webkit-calendar-picker-indicator{opacity:.6}
 .field input:disabled{opacity:.7}
 .field input:focus{border-color:var(--secondary)}
@@ -254,6 +268,45 @@ main{min-width:0;padding-block:24px 48px;padding-left:max(16px,env(safe-area-ins
 .form-grid .span2{grid-column:1/-1}
 @media (max-width:560px){.form-grid{grid-template-columns:1fr}}
 #tabbar:empty{display:none!important}
+.tl .node.t-comm{border-color:#D4A600;background:#F5C518}
+/* date shown in words */
+.date-box{position:relative;height:56px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2);display:flex;align-items:center;padding:0 14px;gap:10px}
+.date-box:focus-within{border-color:var(--secondary);outline:2px solid var(--secondary);outline-offset:1px}
+.date-show{flex:1;font-size:1.0625rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.date-ico{width:20px;height:20px;color:var(--fg-2);flex:none}.date-ico svg{width:100%;height:100%;display:block}
+.field .date-box input[type="date"]{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none}
+/* scan confirmation */
+.ident{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(8,18,28,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fade .18s ease;transition:opacity .35s ease}
+.ident.out{opacity:0}
+.ident-card{background:var(--surface);color:var(--fg);border-radius:22px;padding:30px 44px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:identpop .42s cubic-bezier(.2,.9,.3,1.25);text-align:center;max-width:88vw}
+.ident-tick{width:76px;height:76px;margin-bottom:8px}
+.ident-tick circle{fill:none;stroke:var(--action);stroke-width:3;stroke-dasharray:151;stroke-dashoffset:151;animation:identdraw .45s ease-out forwards}
+.ident-tick path{fill:none;stroke:var(--action);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:identdraw .3s .35s ease-out forwards}
+.ident-t{font-family:var(--font-display);font-size:1.35rem;font-weight:600}
+.ident-uid{font-family:var(--font-mono);font-size:1.6rem;font-weight:600;letter-spacing:.02em;color:var(--action)}
+.ident-n{font-size:.85rem;color:var(--fg-2);max-width:42ch}
+.view-enter{animation:viewin .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes identpop{from{transform:scale(.82);opacity:0}to{transform:none;opacity:1}}
+@keyframes identdraw{to{stroke-dashoffset:0}}
+@keyframes viewin{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ident-card,.view-enter{animation:none}.ident-tick circle,.ident-tick path{animation:none;stroke-dashoffset:0}}
+#print-area{display:none}
+@media print{
+  @page{size:letter;margin:0.5in}
+  body>*:not(#print-area){display:none!important}
+  html,body{background:#fff!important;height:auto}
+  #print-area{display:block;color:#000;font-family:Arial,Helvetica,sans-serif}
+  /* 3.5 x 1.25 in labels, two across a letter sheet, 0.5 in apart for cutting */
+  .pl-grid{display:grid;grid-template-columns:repeat(2,3.5in);gap:0.5in;justify-content:center}
+  .pl{width:3.5in;height:1.25in;box-sizing:border-box;border:1px dashed #888;padding:0.1in;display:flex;gap:0.12in;align-items:center;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
+  .pl-q svg{width:1.03in;height:1.03in;display:block}
+  .pl-r{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:space-between}
+  .pl-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+  .pl-u{font-family:Consolas,"Courier New",monospace;font-weight:700;font-size:12pt;white-space:nowrap}
+  .pl-w{font-family:Consolas,"Courier New",monospace;font-size:7.5pt;border:1px solid #000;padding:1px 4px;white-space:nowrap}
+  .pl-b svg{width:100%;height:0.46in;display:block}
+  .pl-n{font-size:6.5pt;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 .form-grid.comm-grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px 20px}
 .check-line{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface-2)}
 .check-line input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--primary)}
@@ -387,7 +440,7 @@ td a{color:inherit;font-weight:600}
 .menu .row,.user-row{grid-template-columns:auto minmax(0,1fr) auto;padding:12px 14px;border:0;border-radius:0;background:transparent}
 .rows.menu,.card>.rows{gap:0}
 .card>.rows>.row+.row{border-top:1px solid var(--line)}
-.menu .row:hover{background:var(--surface-2)}
+@media (hover:hover){.menu .row:hover{background:var(--surface-2)}}
 .menu .ico{width:38px;height:38px;border-radius:10px}
 .menu .ico svg{width:20px;height:20px}
 button.row{width:100%;font:inherit;text-align:left;color:inherit;cursor:pointer}
@@ -559,6 +612,7 @@ function vWelcome(){
 function finishSetup(){
   const name=($("#setup-name").value||"").trim().replace(/\s+/g," ");
   if(!name){ setupErr="Type your name."; render(); $("#setup-name").focus(); return; }
+  if(!/[A-Za-z\u00C0-\u024F]{2}/.test(name)){ setupErr="Use letters for your name (e.g. J. Smith)."; render(); $("#setup-name").focus(); return; }
   const ex=S.users.find(u=>u.name.toLowerCase()===name.toLowerCase());
   if(ex) ex.role="admin"; else S.users.push({name,role:"admin"});
   S.inspector=ex?ex.name:name; setupErr=""; save(); location.hash="dashboard"; render(); toast(`Welcome, ${S.inspector}`);
@@ -688,6 +742,7 @@ function addUser(){
   const name=$("#new-user").value.trim().replace(/\s+/g," ");
   const role=isAdmin()?$("#new-role").value:"user";
   if(!name){ userErr="Type a name."; render(); $("#new-user").focus(); return; }
+  if(!/[A-Za-z\u00C0-\u024F]{2}/.test(name)){ userErr="Use letters for the name (e.g. A. Johnson)."; render(); $("#new-user").focus(); return; }
   if(S.users.some(u=>u.name.toLowerCase()===name.toLowerCase())){ userErr=`${name} is already on the list.`; render(); $("#new-user").focus(); return; }
   S.users.push({name,role}); newRole=role; userErr=""; save(); render(); toast(`${name} added as ${ROLES[role]}`);
   const f=$("#new-user"); if(f) f.focus();
@@ -784,10 +839,10 @@ function fillSlingList(){
   if(!$("#sling-list")) return;
   const q=slingFilter.q.trim().toLowerCase();
   const fn=(FILTERS.find(f=>f[0]===slingFilter.f)||FILTERS[0])[2];
-  const list=S.slings.filter(s=>fn(s)&&(!q||[s.uid,s.name,s.loc,s.material,s.checkout?s.checkout.user:""].join(" ").toLowerCase().includes(q)))
+  const list=S.slings.filter(s=>fn(s)&&(!q||[s.uid,s.name,s.loc,s.hook?"hook "+s.hook:"",s.material,s.checkout?s.checkout.user:""].join(" ").toLowerCase().includes(q)))
     .sort((a,b)=>rank(a)-rank(b)||a.uid.localeCompare(b.uid));
   $("#sling-list").innerHTML=list.length?list.map(s=>{
-    const sub=s.checkout?`<span class="who">${esc(s.checkout.user)}</span> · <span class="timer" data-start="${s.checkout.since}">--:--</span>`:`${fmtLb(s.wll)} WLL · ${esc(s.loc)}`;
+    const sub=s.checkout?`<span class="who">${esc(s.checkout.user)}</span> · <span class="timer" data-start="${s.checkout.since}">--:--</span>`:`${fmtLb(s.wll)} WLL · ${esc(s.loc)}${s.hook?" · Hook "+esc(s.hook):""}`;
     return slingRow(s,sub);
   }).join(""):`<div class="empty">No slings match.</div>`;
 }
@@ -862,6 +917,7 @@ function vSling(uid){
     <div class="spec"><span class="eyebrow">Manufacturer</span><b>${esc(s.mfr)}</b></div>
     <div class="spec"><span class="eyebrow">Serial no.</span><b class="mono">${esc(s.serial||"—")}</b></div>
     <div class="spec"><span class="eyebrow">Location</span><b>${esc(s.loc)}</b></div>
+    ${s.hook?`<div class="spec"><span class="eyebrow">Hook no.</span><b class="mono">${esc(s.hook)}</b></div>`:""}
   </div>
   ${twin?`<a class="row" href="#sling-${esc(twin.uid)}"><span class="bar t-${status(twin).bar}"></span><span class="row-main"><span class="row-title">Matching sling: ${esc(twin.uid)}</span><span class="row-sub">${twin.checkout?`In use by <span class="who">${esc(twin.checkout.user)}</span>`:"Same model, bought as a pair. Tracked separately."}</span></span><span class="row-end">${pill(status(twin).label,status(twin).tone)}${I.chev}</span></a>`:""}
   <section class="card"><div class="card-head"><h2>History</h2><span class="muted" style="font-size:.8rem">${hist.length} inspection${hist.length===1?"":"s"}</span></div>
@@ -886,7 +942,7 @@ function vSling(uid){
         ${i.correctedBy?`<span class="muted small"><i>Corrected by ${esc(i.correctedBy)} · ${fmtDT(i.correctedAt)}</i></span>`:""}
         ${!i.completedAt?`<a href="#inspect-${i.id}" style="font-size:.85rem;color:var(--fg)">Resume inspection</a>`:isAdmin()?`<button class="linkbtn" data-edit-ins="${i.id}">Correct record</button>`:""}
       </div></div>`}).join("")}
-      <div class="tl"><span class="node t-warn"></span><div class="tl-body"><div class="tl-top"><b>Commissioned</b>${pill("Put into service","neutral")}</div>
+      <div class="tl"><span class="node t-comm"></span><div class="tl-body"><div class="tl-top"><b>Commissioned</b>${pill("Put into service","neutral")}</div>
         <span class="muted small">${s.commissionedAt?fmtDate(s.commissionedAt):"Date not recorded"} · by ${esc(s.commissionedBy||"unknown")}</span></div></div>
     </div></section>`;
 }
@@ -940,7 +996,7 @@ function vLog(){
 /* ---------- add sling (admin) ---------- */
 let draft=null, addStep=1, addErr={}, addedUids=[];
 const KIND_DEFAULTS={web:{material:"Polyester",slingType:"3",plies:"2",end:""},round:{material:"Polyester",slingType:"",plies:"",end:""},wire:{material:"EIPS IWRC",slingType:"",plies:"",end:"EYE & EYE"},chain:{material:"Alloy steel",slingType:"",plies:"",end:"SOS",grade:"100"}};
-function newDraft(kind="web"){ return Object.assign({kind,family:KINDS_ADD[kind].family,wll:"",choke:"",basket:"",capEdited:false,length:"",width:"",color:"",grade:"",mfr:"",serial:"",serialB:"",loc:"",idMode:"auto",manualId:"",pair:false,commDate:new Date().toISOString().slice(0,10)},KIND_DEFAULTS[kind]); }
+function newDraft(kind="web"){ return Object.assign({kind,family:KINDS_ADD[kind].family,wll:"",choke:"",basket:"",capEdited:false,length:"",width:"",color:"",grade:"",mfr:"",serial:"",serialB:"",loc:"",hook:"",idMode:"auto",manualId:"",pair:false,commDate:new Date().toISOString().slice(0,10)},KIND_DEFAULTS[kind]); }
 const ID_PREFIX="PR-";
 function nextNumber(){ let max=0; S.slings.forEach(s=>{const m=/^(?:SL|PR)-(\d{4})/.exec(s.uid); if(m) max=Math.max(max,+m[1]);}); return String(max+1).padStart(4,"0"); }
 function autoCaps(){ if(draft.capEdited) return; draft.choke=draft.wll?String(calcChoke(draft.wll,draft.family)):""; draft.basket=draft.wll?String(calcBasket(draft.wll)):""; }
@@ -954,6 +1010,11 @@ function draftUids(){
   if(!base) return [];
   return draft.pair?[base+"-A",base+"-B"]:[base];
 }
+/* Date box that reads "December 14, 2026". The real date input sits invisibly on top, so a tap opens the normal date picker. */
+const longDate=v=>{ if(!v) return "Choose a date"; const d=new Date(v+"T12:00:00"); return isNaN(d)?v:d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}); };
+const dateBox=k=>`<div class="date-box"><span class="date-show" aria-hidden="true">${esc(longDate(draft[k]))}</span><span class="date-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><input type="date" id="d-${k}" data-d="${k}" value="${esc(draft[k])}" aria-label="Date put into service"></div>`;
+document.addEventListener("input",e=>{ if(e.target.closest&&e.target.closest(".date-box")){ const s=e.target.parentNode.querySelector(".date-show"); if(s) s.textContent=longDate(e.target.value); } });
+document.addEventListener("click",e=>{ const inp=e.target.closest&&e.target.closest(".date-box input"); if(inp&&inp.showPicker){ try{ inp.showPicker(); }catch(err){} } });
 const fIn=(k,label,attrs="")=>`<div class="field ${attrs.includes("span2")?"span2":""}"><label for="d-${k}">${label}</label><input id="d-${k}" data-d="${k}" value="${esc(draft[k])}" ${attrs.replace("span2","")}>${addErr[k]?`<span class="err">${esc(addErr[k])}</span>`:""}</div>`;
 const fSel=(k,label,opts,blank)=>`<div class="field"><label for="d-${k}">${label}</label><select id="d-${k}" data-d="${k}">${blank?`<option value="">${esc(blank)}</option>`:""}${opts.map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}" ${String(draft[k])===String(v)?"selected":""}>${esc(l)}</option>`;}).join("")}</select>${addErr[k]?`<span class="err">${esc(addErr[k])}</span>`:""}</div>`;
 function detailsForm(){
@@ -986,15 +1047,16 @@ function detailsForm(){
       <div class="field"><label>Rated capacity (lb)</label>
         <div class="form-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
           <div class="field"><label for="d-wll">Vertical</label><input id="d-wll" data-d="wll" inputmode="numeric" placeholder="${k==="round"?"From colour":"6400"}" value="${esc(draft.wll)}">${addErr.wll?`<span class="err">${esc(addErr.wll)}</span>`:""}</div>
-          <div class="field"><label for="d-choke">Choke</label><input id="d-choke" data-d="choke" inputmode="numeric" placeholder="Auto" value="${esc(draft.choke)}"></div>
-          <div class="field"><label for="d-basket">Basket</label><input id="d-basket" data-d="basket" inputmode="numeric" placeholder="Auto" value="${esc(draft.basket)}"></div>
+          <div class="field"><label for="d-choke">Choke</label><input id="d-choke" data-d="choke" inputmode="numeric" placeholder="Auto" value="${esc(draft.choke)}">${addErr.choke?`<span class="err">${esc(addErr.choke)}</span>`:""}</div>
+          <div class="field"><label for="d-basket">Basket</label><input id="d-basket" data-d="basket" inputmode="numeric" placeholder="Auto" value="${esc(draft.basket)}">${addErr.basket?`<span class="err">${esc(addErr.basket)}</span>`:""}</div>
         </div>
         <span class="hint">Choke (${Math.round((CHOKE_F[draft.family])*100)}% of vertical) and basket (200%) fill in automatically. Change them if the manufacturer tag says otherwise.</span></div>
       <div class="field"><label>Description (built from the details)</label><div class="desc-preview" id="desc-preview">${esc(buildDesc(draft)||"Fill in the details above")}</div></div>
       <div class="form-grid">
         ${f("mfr","Manufacturer",'placeholder="Lift-All"')}
         ${draft.editUid?f("serial","Manufacturer serial no.",'placeholder="Optional"'):""}
-        ${f("loc","Storage location","span2 placeholder=\"Bay 2 rack\"")}
+        ${f("loc","Storage location",'placeholder="Bay 2 rack"')}
+        ${f("hook","Hook no.",'inputmode="numeric" placeholder="Optional · e.g. 12" autocomplete="off"')}
       </div></section>`;
 }
 function vAddSling(){
@@ -1023,7 +1085,7 @@ function vAddSling(){
     const uids=draftUids();
     body=`<section class="card" style="display:flex;flex-direction:column;gap:16px"><h2>Commission</h2>
       <div class="form-grid comm-grid">
-        <div class="field"><label for="d-commDate">Date put into service</label><input type="date" id="d-commDate" data-d="commDate" value="${esc(draft.commDate)}">${addErr.commDate?`<span class="err">${esc(addErr.commDate)}</span>`:""}</div>
+        <div class="field"><label for="d-commDate">Date put into service</label>${dateBox("commDate")}${addErr.commDate?`<span class="err">${esc(addErr.commDate)}</span>`:""}</div>
         <div class="field"><label>Commissioned by</label><input value="${esc(S.inspector)}" disabled></div>
       </div>
       <dl class="review">
@@ -1036,7 +1098,7 @@ function vAddSling(){
         ${draft.color?`<dt>Colour</dt><dd>${esc(draft.color)}</dd>`:""}
         <dt>Manufacturer</dt><dd>${esc(draft.mfr||"—")}</dd>
         ${uids.map((u,ix)=>`<dt>Serial no.${uids.length>1?" · "+esc(u):""}</dt><dd class="mono">${esc((ix?draft.serialB:draft.serial).trim()||"—")}</dd>`).join("")}
-        <dt>Location</dt><dd>${esc(draft.loc)}</dd>
+        <dt>Location</dt><dd>${esc(draft.loc)}${String(draft.hook||"").trim()?" · Hook "+esc(String(draft.hook).trim()):""}</dd>
       </dl>
       <div class="banner info">${I.info}<div>The sling goes straight into service. Its first periodic inspection is due ${PERIODIC_DAYS} days after the commissioning date.</div></div>
     </section>`;
@@ -1044,7 +1106,8 @@ function vAddSling(){
     const added=addedUids.map(sling).filter(Boolean);
     return `<div class="page-head"><div><div class="eyebrow">Added</div><h1>${added.length>1?"Pair commissioned":"Sling commissioned"}</h1><p class="muted">${added.map(s=>esc(s.uid)).join(" and ")} ${added.length>1?"are":"is"} now in service. Print the tag${added.length>1?"s":""} below.</p></div></div>
       <div class="labels">${added.map(labelHTML).join("")}</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-primary" href="#sling-${esc(added[0]?added[0].uid:"")}">View sling</a><button class="btn btn-ghost" id="add-another">Add another</button></div>`;
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary btn-lg" data-print="${esc(added.map(s=>s.uid).join(","))}">${I.download} ${added.length>1?"Print both labels":"Print label"}</button><a class="btn btn-ghost btn-lg" href="#sling-${esc(added[0]?added[0].uid:"")}">View sling</a><button class="btn btn-ghost btn-lg" id="add-another">Add another</button></div>
+      <span class="muted small">${added.length>1?"Both labels print on one sheet with space between them for cutting.":"The label prints at 3½ × 1¼ in."} To save a PDF instead, choose Save as PDF in the print screen.</span>`;
   }
   return `
   <div><a class="back" href="#slings">${I.back} Slings</a><div class="page-head"><div><h1>Add sling</h1><p class="muted">Step ${addStep} of 3</p></div></div></div>
@@ -1055,12 +1118,52 @@ function vAddSling(){
     <button class="btn btn-primary btn-lg" id="add-next">${addStep<3?"Continue":I.check+" Commission sling"+(draft.pair?"s":"")}</button>
   </div>`;
 }
+/* ---------- field rules ----------
+   KEEP_CHARS strips anything typed that a field can't hold (letters in a number box, etc.).
+   validateDetails then checks the values make sense before moving on. */
+const KEEP_CHARS={
+  wll:[/[^0-9]/g,7], choke:[/[^0-9]/g,7], basket:[/[^0-9]/g,7],
+  length:[/[^0-9.]/g,5],                       // feet, e.g. 6 or 6.5
+  width:[/[^0-9./ ]/g,7],                      // inches, e.g. 4, 1/2, 1 1/4, 0.375
+  hook:[/[^0-9]/g,4],
+  manualId:[/[^A-Za-z0-9-]/g,24],
+  serial:[/[^A-Za-z0-9\-\/.]/g,30], serialB:[/[^A-Za-z0-9\-\/.]/g,30],
+  mfr:[/[^A-Za-z0-9 &.,'\-]/g,40],
+  loc:[/[<>]/g,40],
+  "new-user":[/[^A-Za-zÀ-ɏ .'\-]/g,40], "setup-name":[/[^A-Za-zÀ-ɏ .'\-]/g,40],
+  "cam-uid":[/[^A-Za-z0-9-]/g,24]
+};
+function cleanInput(el,k){
+  const [bad,max]=KEEP_CHARS[k]; let v=el.value.replace(bad,"");
+  if(k==="length"){ const i=v.indexOf("."); if(i>-1) v=v.slice(0,i+1)+v.slice(i+1).replace(/\./g,""); }
+  if(k==="manualId"||k==="cam-uid") v=v.toUpperCase();
+  if(v.length>max) v=v.slice(0,max);
+  if(v!==el.value){ const pos=Math.max(0,(el.selectionStart||v.length)-(el.value.length-v.length)); el.value=v; try{ el.setSelectionRange(pos,pos); }catch(e){} }
+}
+const parseInches=v=>{ v=String(v).trim(); let m;
+  if(/^\d+(\.\d+)?$/.test(v)) return +v;
+  if((m=/^(\d+)\/(\d+)$/.exec(v))) return +m[2]?m[1]/m[2]:NaN;
+  if((m=/^(\d+)\s+(\d+)\/(\d+)$/.exec(v))) return +m[3]?+m[1]+m[2]/m[3]:NaN;
+  if(/^\.\d+$/.test(v)) return +v;
+  return NaN; };
 function validateDetails(){
-  if(!(+draft.wll>0)) addErr.wll="Enter the vertical capacity in pounds.";
-  if(!String(draft.length).trim()) addErr.length="Enter the length.";
-  if(draft.kind!=="round"&&!String(draft.width).trim()) addErr.width=draft.kind==="web"?"Enter the width.":"Enter the size.";
+  const wll=String(draft.wll).trim(), len=String(draft.length).trim(), wid=String(draft.width).trim();
+  if(!wll) addErr.wll="Enter the vertical capacity in pounds.";
+  else if(!/^\d+$/.test(wll)||+wll<=0) addErr.wll="Numbers only, in pounds (e.g. 6400).";
+  else if(+wll>200000) addErr.wll="That's over 200,000 lb. Check the tag.";
+  ["choke","basket"].forEach(k=>{ const v=String(draft[k]).trim(); if(v&&(!/^\d+$/.test(v)||+v<=0)) addErr[k]="Numbers only, in pounds."; });
+  if(!len) addErr.length="Enter the length in feet.";
+  else if(!/^\d+(\.\d+)?$|^\.\d+$/.test(len)||!(+len>0)) addErr.length="Numbers only, in feet (e.g. 6 or 6.5).";
+  else if(+len>200) addErr.length="That's over 200 ft. Check the length.";
+  if(draft.kind!=="round"){
+    const what=draft.kind==="web"?"width":"size";
+    if(!wid) addErr.width=`Enter the ${what}.`;
+    else { const n=parseInches(wid); if(!(n>0)) addErr.width="Numbers only, in inches (e.g. 4, 1/2 or 1 1/4)."; else if(n>48) addErr.width="That's over 48 in. Check the "+what+"."; }
+  }
   if((draft.kind==="round"||draft.kind==="web")&&!draft.color) addErr.color="Pick the colour.";
   if(!String(draft.loc).trim()) addErr.loc="Enter where it is stored.";
+  if(String(draft.hook||"").trim()&&!/^\d{1,4}$/.test(String(draft.hook).trim())) addErr.hook="Hook number: numbers only.";
+  if(draft.editUid&&String(draft.serial).trim()&&!/^[A-Za-z0-9][A-Za-z0-9\-\/.]*$/.test(String(draft.serial).trim())) addErr.serial="Letters, numbers, - / and . only.";
 }
 // Fields shared by add and edit, built from the draft
 function detailFields(){
@@ -1076,9 +1179,12 @@ function validateStep(){
   }else if(addStep===2){
     const uids=draftUids();
     if(draft.idMode==="manual"&&!draft.manualId.trim()) addErr.manualId="Scan or type the tag ID.";
+    else if(draft.idMode==="manual"&&!/^[A-Z0-9][A-Z0-9-]{1,23}$/.test(draft.manualId.trim().toUpperCase())) addErr.manualId="Letters, numbers and dashes only (e.g. PR-0300).";
     else if(uids.some(u=>sling(u))) addErr.uids=`${uids.filter(u=>sling(u)).join(", ")} already exists. Use a different ID.`;
+    { const a=String(draft.serial).trim(); if(a&&!/^[A-Za-z0-9][A-Za-z0-9\-\/.]*$/.test(a)) addErr.serial="Letters, numbers, - / and . only."; }
     if(draft.pair){
       const a=String(draft.serial).trim(), b=String(draft.serialB).trim();
+      if(b&&!/^[A-Za-z0-9][A-Za-z0-9\-\/.]*$/.test(b)) addErr.serialB="Letters, numbers, - / and . only.";
       if(a&&b&&a.toUpperCase()===b.toUpperCase()) addErr.serialB="Each sling has its own serial number. Check the tag on sling B.";
     }
     const taken=[String(draft.serial).trim(),draft.pair?String(draft.serialB).trim():""].filter(Boolean).map(x=>[x,S.slings.find(s=>s.serial&&s.serial.toUpperCase()===x.toUpperCase())]).filter(([,s])=>s);
@@ -1091,7 +1197,7 @@ function validateStep(){
 function commission(){
   const uids=draftUids();
   const pairId=draft.pair?uids[0].replace(/-A$/,"").replace(/^(SL|PR)-/,""):"";
-  uids.forEach((uid,ix)=>S.slings.push(Object.assign({uid,pair:pairId},detailFields(),{serial:String(ix?draft.serialB:draft.serial).trim(),loc:draft.loc.trim(),commissionedAt:new Date(draft.commDate+"T09:00:00").getTime(),commissionedBy:S.inspector,status:"active",checkout:null,events:[]})));
+  uids.forEach((uid,ix)=>S.slings.push(Object.assign({uid,pair:pairId},detailFields(),{serial:String(ix?draft.serialB:draft.serial).trim(),loc:draft.loc.trim(),hook:String(draft.hook||"").trim(),commissionedAt:new Date(draft.commDate+"T09:00:00").getTime(),commissionedBy:S.inspector,status:"active",checkout:null,events:[]})));
   save(); addedUids=uids; draft=null; addStep=4;
   toast(uids.length>1?"Pair commissioned":"Sling commissioned");
 }
@@ -1104,7 +1210,7 @@ function editDraft(s){
   const d=newDraft(kind);
   const num=v=>String(v||"").replace(/\s*(in|ft)\.?$/i,"").replace(/^—$/,"");
   Object.assign(d,{editUid:s.uid,wll:String(s.wll),choke:String(chokeOf(s)),basket:String(basketOf(s)),capEdited:chokeOf(s)!==calcChoke(s.wll,s.family)||basketOf(s)!==calcBasket(s.wll),length:num(s.length),width:num(s.width),
-    color:s.color||"",mfr:s.mfr||"",serial:s.serial||"",loc:s.loc||"",commDate:s.commissionedAt?isoDay(s.commissionedAt):isoDay(Date.now())});
+    color:s.color||"",mfr:s.mfr||"",serial:s.serial||"",loc:s.loc||"",hook:s.hook||"",commDate:s.commissionedAt?isoDay(s.commissionedAt):isoDay(Date.now())});
   if(kind==="web"){ if(s.slingType) d.slingType=s.slingType; if(s.plies) d.plies=s.plies; if(/nylon/i.test(s.material)) d.material="Nylon"; }
   if(kind==="round"&&/nylon/i.test(s.material)) d.material="Nylon";
   if(kind==="wire"){ const m=/(XXIP IWRC|EIPS IWRC|IPS IWRC|EIPS FC)/i.exec(s.name+" "+s.material); if(m) d.material=m[1].toUpperCase(); d.end=s.end||WIRE_ENDS.find(e=>s.name.toUpperCase().includes(e))||"EYE & EYE"; }
@@ -1121,9 +1227,9 @@ function vEditSling(uid){
   <div><a class="back" href="#sling-${esc(uid)}">${I.back} ${esc(uid)}</a><div class="page-head"><div><div class="eyebrow">Edit sling</div><h1 class="mono">${esc(uid)}</h1><p class="muted">The tag ID can't change. Every edit is logged in the sling's history.</p></div></div></div>
   ${detailsForm()}
   <section class="card" style="display:flex;flex-direction:column;gap:16px"><h2>Commissioning</h2>
-    <div class="form-grid comm-grid"><div class="field"><label for="d-commDate">Date put into service</label><input type="date" id="d-commDate" data-d="commDate" value="${esc(draft.commDate)}"></div>
+    <div class="form-grid comm-grid"><div class="field"><label for="d-commDate">Date put into service</label>${dateBox("commDate")}</div>
     <div class="field"><label>Commissioned by</label><input value="${esc(s.commissionedBy||"")}" disabled></div></div>
-    ${twin?`<label class="check-line"><input type="checkbox" id="twin-box" ${editTwin?"checked":""}><span><b>Also update ${esc(twin.uid)}</b><br><span class="muted small">Copies the sling details and capacities to the matching sling. Serial number, location and dates stay separate.</span></span></label>`:""}
+    ${twin?`<label class="check-line"><input type="checkbox" id="twin-box" ${editTwin?"checked":""}><span><b>Also update ${esc(twin.uid)}</b><br><span class="muted small">Copies the sling details and capacities to the matching sling. Serial number, location, hook and dates stay separate.</span></span></label>`:""}
   </section>
   <div class="sticky-actions"><a class="btn btn-ghost" href="#sling-${esc(uid)}">Cancel</a><button class="btn btn-primary btn-lg" id="edit-save">${I.check} Save changes</button></div>`;
 }
@@ -1133,10 +1239,10 @@ function saveEdit(){
   addErr={}; validateDetails();
   if(Object.keys(addErr).length){ render(); const el=document.querySelector(".field .err"); if(el) el.scrollIntoView({block:"center"}); return; }
   const fields=detailFields();
-  const changed=["name","wll","choke","basket","loc","serial","mfr","color"].filter(k=>{
-    const nv=k==="loc"||k==="serial"?String(draft[k]).trim():fields[k]; return String(s[k]||"")!==String(nv||"");});
-  Object.assign(s,fields,{serial:String(draft.serial).trim(),loc:String(draft.loc).trim(),commissionedAt:new Date(draft.commDate+"T09:00:00").getTime()});
-  logEvent(s,"edited",changed.length?"Changed: "+changed.map(k=>({name:"description",wll:"vertical",loc:"location"})[k]||k).join(", "):"Details reviewed");
+  const changed=["name","wll","choke","basket","loc","hook","serial","mfr","color"].filter(k=>{
+    const nv=k==="loc"||k==="serial"||k==="hook"?String(draft[k]||"").trim():fields[k]; return String(s[k]||"")!==String(nv||"");});
+  Object.assign(s,fields,{serial:String(draft.serial).trim(),loc:String(draft.loc).trim(),hook:String(draft.hook||"").trim(),commissionedAt:new Date(draft.commDate+"T09:00:00").getTime()});
+  logEvent(s,"edited",changed.length?"Changed: "+changed.map(k=>({name:"description",wll:"vertical",loc:"location",hook:"hook no."})[k]||k).join(", "):"Details reviewed");
   const twin=s.pair?S.slings.find(x=>x.pair===s.pair&&x.uid!==s.uid):null;
   if(twin&&editTwin){ Object.assign(twin,fields); logEvent(twin,"edited",`Details copied from ${s.uid}`); }
   save(); const uid=s.uid; draft=null; addErr={};
@@ -1173,7 +1279,7 @@ function sheetHTML(s){
       <dt>By</dt><dd>${esc(s.commissionedBy||"Not recorded")}</dd>
       <dt>In service for</dt><dd>${days==null?"—":days+" days"}</dd>
       <dt>Serial no.</dt><dd class="mono">${esc(s.serial||"—")}</dd></dl></div>
-    <div class="sheet-sec"><div class="sheet-sec-head"><span class="eyebrow">Tag label</span><button class="btn btn-ghost" id="dl-one" hidden>${I.download} Download label</button></div>${lab}</div>
+    <div class="sheet-sec"><div class="sheet-sec-head"><span class="eyebrow">Tag label</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" data-print="${esc(s.uid)}">${I.download} Print label</button>${(()=>{const tw=s.pair?S.slings.find(x=>x.pair===s.pair&&x.uid!==s.uid):null; return tw?`<button class="btn btn-ghost" data-print="${esc([s.uid,tw.uid].sort().join(","))}">Print pair</button>`:"";})()}<button class="btn btn-ghost" id="dl-one" hidden>Download</button></span></div>${lab}</div>
     ${manageCard(s)}
   </section>`;
 }
@@ -1199,19 +1305,54 @@ function vLabels(){
   return `
   <a class="back" href="#profile">${I.back} Profile</a>
   <div class="page-head"><div><h1>Tag labels</h1><p class="muted">One unique code per sling. QR is best for the tablet camera, and Code 128 works with any traditional scanner.</p></div>
-    <button class="btn btn-primary" id="dl-btn" hidden>${I.download} Download printable sheet</button></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">${S.slings.length?`<button class="btn btn-primary" data-print="all">${I.download} Print all labels</button>`:""}<button class="btn btn-ghost" id="dl-btn" hidden>Download sheet</button></div></div>
   ${S.slings.length?`<div class="chips" id="label-chips">${[["both","QR + Code 128"],["qr","QR only"],["c128","Code 128 only"]].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${labelMode===k}">${l}</button>`).join("")}</div>`:""}
   ${S.slings.length?`<div class="labels">${S.slings.map(labelHTML).join("")}</div>`:emptyState(I.tag,"No labels yet","Labels appear here once slings are added.",isAdmin()?`<a class="btn btn-primary" href="#add-sling">${I.plus} Add sling</a>`:"")}`;
 }
-function printableSheet(list=S.slings){
-  const cards=list.map(s=>`<div class="l"><div class="t"><div><div class="u">${esc(s.uid)}</div><div class="n">${esc(titleOf(s))}</div></div><div class="w">WLL ${fmtLb(s.wll)}</div></div><div class="c">${labelMode!=="c128"?`<div class="q">${qrSvg(s.uid)}</div>`:""}${labelMode!=="qr"?`<div class="b">${c128Svg(s.uid)}</div>`:""}</div></div>`).join("");
+function printableSheet(list=S.slings,autoPrint=false){
+  const cards=list.map(s=>`<div class="l">${labelMode!=="c128"?`<div class="q">${qrSvg(s.uid)}</div>`:""}<div class="r"><div class="t"><span class="u">${esc(s.uid)}</span><span class="w">WLL ${fmtLb(s.wll)}</span></div>${labelMode!=="qr"?`<div class="b">${c128Svg(s.uid)}</div>`:""}<div class="n">${esc(titleOf(s))}</div></div></div>`).join("");
   return `<!doctype html><html><head><meta charset="utf-8"><title>Sling tag labels</title><style>
   @page{size:letter;margin:0.5in}body{font-family:Arial,Helvetica,sans-serif;margin:0;color:#000}
-  .g{display:grid;grid-template-columns:repeat(2,1fr);gap:0.2in}.l{border:1px dashed #999;padding:0.15in;break-inside:avoid;display:flex;flex-direction:column;gap:0.1in}
-  .t{display:flex;justify-content:space-between;gap:8px}.u{font-family:Consolas,monospace;font-weight:700;font-size:14pt}.n{font-size:9pt;color:#444}.w{font-family:Consolas,monospace;font-size:9pt;border:1px solid #000;padding:2px 5px;height:fit-content}
-  .c{display:flex;gap:0.15in;align-items:center}.q svg{width:1in;height:1in;display:block}.b{flex:1}.b svg{width:100%;height:0.7in;display:block}
-  </style></head><body><div class="g">${cards}</div></body></html>`;
+  .g{display:grid;grid-template-columns:repeat(2,3.5in);gap:0.5in;justify-content:center}
+  .l{width:3.5in;height:1.25in;box-sizing:border-box;border:1px dashed #888;padding:0.1in;display:flex;gap:0.12in;align-items:center;overflow:hidden;break-inside:avoid}
+  .q svg{width:1.03in;height:1.03in;display:block}.r{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:space-between}
+  .t{display:flex;justify-content:space-between;align-items:baseline;gap:6px}.u{font-family:Consolas,monospace;font-weight:700;font-size:12pt;white-space:nowrap}
+  .w{font-family:Consolas,monospace;font-size:7.5pt;border:1px solid #000;padding:1px 4px;white-space:nowrap}.b svg{width:100%;height:0.46in;display:block}
+  .n{font-size:6.5pt;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  </style></head><body><div class="g">${cards}</div>${autoPrint?"<script>window.addEventListener('load',function(){setTimeout(function(){window.print()},300)})<\/script>":""}</body></html>`;
 }
+
+/* Print labels straight from the app (Print, or "Save as PDF" in the print dialog).
+   Each label is a fixed 3.5 x 1.25 in card with a dashed cut line and 0.5 in between labels. */
+// Inside the claude.ai preview the print dialog is blocked, so save the label sheet as a file instead.
+const inPreview=()=>!!(window.claude&&window.claude.use)&&window.top!==window;
+async function saveLabelSheet(list){
+  let dl=null; try{ dl=await window.claude.use("downloads"); }catch(e){}
+  if(!dl){ toast("Printing works in the installed app. It isn't available in this preview."); return; }
+  const name=list.length===1?`label-${list[0].uid}.html`:`labels-${list.length}.html`;
+  try{ await dl.save({filename:name,data:printableSheet(list,true)}); toast("Saved. Open the file and it goes straight to print."); }
+  catch(err){ if(err&&err.code==="declined") return; toast("Saving isn't available here. Print from the installed app."); }
+}
+function printLabels(list){
+  list=list.filter(Boolean); if(!list.length) return;
+  if(inPreview()){ saveLabelSheet(list); return; }
+  let pa=$("#print-area"); if(pa) pa.remove();
+  pa=document.createElement("div"); pa.id="print-area";
+  pa.innerHTML=`<div class="pl-grid">${list.map(s=>`<div class="pl">${labelMode!=="c128"?`<div class="pl-q">${qrSvg(s.uid)}</div>`:""}
+    <div class="pl-r"><div class="pl-top"><span class="pl-u">${esc(s.uid)}</span><span class="pl-w">WLL ${fmtLb(s.wll)}</span></div>
+    ${labelMode!=="qr"?`<div class="pl-b">${c128Svg(s.uid)}</div>`:""}<div class="pl-n">${esc(titleOf(s))}</div></div></div>`).join("")}</div>`;
+  document.body.appendChild(pa);
+  const t=document.title; document.title=list.length===1?`Label ${list[0].uid}`:list.length===2&&list[0].pair&&list[0].pair===list[1].pair?`Labels ${list[0].uid} and ${list[1].uid}`:"Sling labels";
+  const done=()=>{ document.title=t; window.removeEventListener("afterprint",done); };
+  window.addEventListener("afterprint",done);
+  try{ window.print(); }catch(e){ toast("Printing isn't available here."); done(); }
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest&&e.target.closest("[data-print]"); if(!b) return;
+  e.preventDefault();
+  const ids=b.dataset.print==="all"?S.slings.map(s=>s.uid):b.dataset.print.split(",");
+  printLabels(ids.map(sling));
+});
 
 /* ---------- router ---------- */
 let route="";
@@ -1276,7 +1417,7 @@ document.addEventListener("click",e=>{
   if(t.id==="ins-save"){ const i=S.inspections.find(x=>x.id===t.dataset.id); if(i){ const u=$("#ins-user").value.trim(), n=$("#ins-notes").value;
       if(u!==i.user||n!==i.notes){ i.user=u; i.notes=n; i.correctedBy=S.inspector; i.correctedAt=Date.now(); save(); toast("Record corrected"); } }
     editInsId=null; keepScroll(render); return; }
-  if(t.closest("#kind-add-seg")){ const keep={mfr:draft.mfr,serial:draft.serial,serialB:draft.serialB,loc:draft.loc,length:draft.length,editUid:draft.editUid,commDate:draft.commDate}; draft=Object.assign(newDraft(t.dataset.kind),keep); addErr={}; render(); return; }
+  if(t.closest("#kind-add-seg")){ const keep={mfr:draft.mfr,serial:draft.serial,serialB:draft.serialB,loc:draft.loc,hook:draft.hook,length:draft.length,editUid:draft.editUid,commDate:draft.commDate}; draft=Object.assign(newDraft(t.dataset.kind),keep); addErr={}; render(); return; }
   if(t.closest("#idmode-seg")){ draft.idMode=t.dataset.idm; addErr={}; render(); if(draft.idMode==="manual"){ const m=$("#d-manualId"); if(m) m.focus(); } return; }
   if(t.id==="add-next"){ if(!validateStep()){ render(); return; } if(addStep<3){ addStep++; render(); window.scrollTo(0,0); } else { commission(); render(); window.scrollTo(0,0); } return; }
   if(t.id==="add-back"){ addErr={}; addStep--; render(); return; }
@@ -1295,7 +1436,8 @@ document.addEventListener("input",e=>{
   if(e.target.id==="sling-q"){ slingFilter.q=e.target.value; fillSlingList(); tick(); }
   if(e.target.id==="notes"){ const i=curIns(); if(i){ i.notes=e.target.value; save(); } }
   if(e.target.id==="user-field"){ startUser=e.target.value; }
-  if(e.target.dataset&&e.target.dataset.d&&draft){ const k=e.target.dataset.d; draft[k]=e.target.value;
+  if(e.target.id&&KEEP_CHARS[e.target.id]) cleanInput(e.target,e.target.id);
+  if(e.target.dataset&&e.target.dataset.d&&draft){ const k=e.target.dataset.d; if(KEEP_CHARS[k]) cleanInput(e.target,k); draft[k]=e.target.value;
     if(k==="choke"||k==="basket") draft.capEdited=true;
     if(k==="wll") autoCaps();
     if(k==="color"&&draft.kind==="round"&&ROUND_COLORS[draft.color]){ draft.wll=String(ROUND_COLORS[draft.color]); autoCaps(); }
@@ -1350,11 +1492,25 @@ function handleScan(raw,source){
   if(!uid){ scanNote("Type or scan a sling ID.","err"); return false; }
   const s=sling(uid);
   if(!s){ scanNote(`No sling found with ID “${uid}”. Check the tag, or ask an admin to add it.`,"err"); return false; }
-  closeLiveCam();
   const open=openIns(uid);
-  toast(`${source}: ${uid}`);
-  location.hash=open?"inspect-"+open.id:"sling-"+uid;
+  showIdentified(s,open?"inspect-"+open.id:"sling-"+uid);
   return true;
+}
+// Short "Sling identified" confirmation, then a smooth move to the sling.
+let identBusy=false;
+function showIdentified(s,target){
+  closeLiveCam();
+  if(identBusy) return; identBusy=true;
+  const calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const el=document.createElement("div"); el.className="ident"; el.setAttribute("role","status");
+  el.innerHTML=`<div class="ident-card"><svg class="ident-tick" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
+    <div class="ident-t">Sling identified</div><div class="ident-uid">${esc(s.uid)}</div><div class="ident-n">${esc(titleOf(s))}</div></div>`;
+  document.body.appendChild(el);
+  setTimeout(()=>{
+    const v=$("#view"); location.hash=target; if(v){ v.classList.remove("view-enter"); void v.offsetWidth; v.classList.add("view-enter"); }
+    el.classList.add("out");
+    setTimeout(()=>{ el.remove(); if(v) v.classList.remove("view-enter"); identBusy=false; },380);
+  },calm?600:1100);
 }
 // USB / Bluetooth scanners type fast and end with Enter.
 let kbBuf="", kbLast=0;
@@ -1534,6 +1690,16 @@ async function setupDownload(id="dl-btn",make=()=>({filename:"sling-tag-labels.h
     catch(err){ if(err&&err.code==="declined") return; if(err&&err.code==="rate_limited"){toast("A save prompt is already open.");return;} btn.hidden=true; toast("Saving isn't available here."); }
   };
 }
+
+/* ---------- keyboard: hide the tab bar while typing so it stays put ---------- */
+const isTyping=el=>!!el&&(el.tagName==="TEXTAREA"||el.isContentEditable||(el.tagName==="INPUT"&&!/^(checkbox|radio|button|submit|reset|file|range|color|date)$/i.test(el.type)));
+function syncKb(){
+  const vv=window.visualViewport, shrunk=vv?vv.height<window.innerHeight*0.78:false;
+  document.body.classList.toggle("kb-open",isTyping(document.activeElement)||shrunk);
+}
+document.addEventListener("focusin",syncKb);
+document.addEventListener("focusout",()=>setTimeout(syncKb,60));
+if(window.visualViewport) window.visualViewport.addEventListener("resize",syncKb);
 
 /* ---------- live timers ---------- */
 function tick(){
