@@ -1,6 +1,6 @@
-﻿// Inspections service worker: lets the app open with no signal.
+// Inspections service worker: lets the app open with no signal.
 // Bump VERSION whenever you upload a new index.html so tablets pick it up.
-const VERSION = "inspections-v14";
+const VERSION = "inspections-v15";
 
 const SHELL = [
   "./",
@@ -18,7 +18,8 @@ const LIBS = [
   "https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js",
   "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js",
   "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js",
-  "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
+  "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
 ];
 
 self.addEventListener("install", event => {

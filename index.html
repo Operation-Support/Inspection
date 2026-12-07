@@ -274,6 +274,74 @@ main{min-width:0;padding-block:24px 48px;padding-left:max(16px,env(safe-area-ins
 .date-show{flex:1;font-size:1.0625rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .date-ico{width:20px;height:20px;color:var(--fg-2);flex:none}.date-ico svg{width:100%;height:100%;display:block}
 .field .date-box input[type="date"]{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none}
+/* reports */
+.rep-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.month-pick{display:flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:4px}
+.month-pick b{min-width:150px;text-align:center;font-family:var(--font-display);font-size:1rem}
+.month-pick button{width:40px;height:40px;border:0;border-radius:8px;background:transparent;display:grid;place-items:center;color:var(--fg)}
+.month-pick button:disabled{opacity:.25}
+.month-pick svg{width:18px;height:18px}
+.rep-actions{display:flex;gap:10px;flex-wrap:wrap}
+.rep-stage{background:#cfd4d9;border-radius:var(--r-lg);padding:16px;overflow:hidden}
+.rep-scale{transform-origin:top left;display:flex;flex-direction:column;gap:16px;width:816px}
+.rep-busy{position:fixed;inset:0;z-index:75;background:rgba(8,18,28,.55);display:grid;place-items:center;color:#fff;font-weight:600;font-size:1.05rem}
+.rep-busy span{background:#111;padding:16px 22px;border-radius:14px}
+/* report pages: fixed letter size, always light */
+.rp-page{width:816px;height:1056px;flex:none;background:#fff;color:#1a1a1a;padding:42px 48px 30px;display:flex;flex-direction:column;gap:14px;font-family:var(--font-body);font-size:10.5px;line-height:1.4;box-shadow:0 4px 18px rgba(0,0,0,.15);position:relative;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;font-kerning:none;font-feature-settings:"liga" 0,"calt" 0,"kern" 0;font-variant-ligatures:none;letter-spacing:0;word-spacing:0}
+.rp-page *{font-feature-settings:"liga" 0,"calt" 0,"kern" 0}
+.rp-body{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:14px}
+.rp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid #1a1a1a;padding-bottom:12px}
+.rp-head.small{padding-bottom:8px;border-bottom-width:1.5px}
+.rp-brand{display:flex;gap:12px;align-items:center}
+.rp-brand .logo{width:40px;height:40px;flex:none}.rp-head.small .logo{width:28px;height:28px}
+.rp-brand .logo svg{width:100%;height:100%;display:block}
+.rp-brand b{font-family:var(--font-display);font-size:19px;display:block;letter-spacing:-.01em}
+.rp-head.small .rp-brand b{font-size:13px}
+.rp-brand span{color:#666;font-size:10.5px}
+.rp-meta{text-align:right;font-size:10px;color:#555;line-height:1.55}
+.rp-meta .wk{font-family:var(--font-display);font-size:15px;color:#1a1a1a;font-weight:600}
+.rp-h{font-family:var(--font-display);font-size:12.5px;margin:0 0 7px;display:flex;align-items:center;gap:8px}
+.rp-h .n{font-family:var(--font-body);font-weight:600;font-size:10px;color:#666}
+.rp-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.rp-kpi{border:1px solid #e3e6ea;border-radius:8px;padding:9px 11px;display:flex;flex-direction:column;gap:2px}
+.rp-kpi .l{font-size:8.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:#666}
+.rp-kpi .v{font-family:var(--font-display);font-size:21px;font-weight:600;line-height:1.15}
+.rp-kpi .s{font-size:9px;color:#666}
+.rp-kpi.bad .v{color:#B00020}.rp-kpi.ok .v{color:#3d5c35}.rp-kpi.blue .v{color:#1F6FB2}.rp-kpi.warn .v{color:#A07800}
+.rp-split{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+.rp-box{border:1px solid #e3e6ea;border-radius:8px;padding:11px 13px}
+.rp-bars{display:flex;flex-direction:column;gap:7px}
+.rp-barrow{display:grid;grid-template-columns:78px 1fr 30px;gap:8px;align-items:center;font-size:9.5px}
+.rp-track{height:12px;background:#f0f2f4;border-radius:3px;overflow:hidden;display:flex}
+.rp-track i{display:block;height:100%}
+.rp-pass{background:#4A6741}.rp-fail{background:#B00020}
+.rp-legend{display:flex;gap:12px;font-size:9px;color:#555;margin-top:8px}
+.rp-legend span{display:flex;align-items:center;gap:5px}.rp-legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.rp-trow{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #f0f2f4;padding:5px 0}
+.rp-trow:last-child{border:0}
+.rp-trow b{font-size:13.5px;font-family:var(--font-display)}
+.rp-pill{display:inline-block;padding:1.5px 7px;border-radius:99px;font-size:8px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.rp-p-pass{background:#E9EFE7;color:#3d5c35}.rp-p-fail{background:#B00020;color:#fff}.rp-p-open{background:#E3EDF7;color:#1F6FB2}.rp-p-warn{background:#FFF4BF;color:#6b5a00}.rp-p-neutral{background:#eef0f2;color:#444}
+.rp-fcard{border:1px solid #f1c9d0;border-left:4px solid #B00020;border-radius:6px;padding:8px 11px;background:#fdf6f7;display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+.rp-fcard .t{font-weight:600;font-size:10.5px}.rp-fcard .d{color:#555;font-size:9.3px}
+.rp-fcard .items{grid-column:1/-1;font-size:9.5px}.rp-fcard .items b{color:#B00020}
+.rp-status{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rp-st{border:1px solid #e3e6ea;border-radius:8px;padding:9px 12px}
+.rp-st h4{margin:0 0 5px;font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;display:flex;gap:6px;align-items:center}
+.rp-st h4 i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.rp-st div{font-size:9.6px;padding:3px 0;border-bottom:1px dashed #eceff2;display:flex;justify-content:space-between;gap:6px}
+.rp-st div:last-child{border:0}.rp-st span{color:#666;text-align:right}
+.rp-st .none{color:#888;justify-content:flex-start}
+.rp-table{width:100%;border-collapse:collapse;font-size:9.3px;table-layout:fixed}
+.rp-table th{text-align:left;font-size:8px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#666;border-bottom:1.5px solid #1a1a1a;padding:5px 6px;background:#fff}
+.rp-table td{border-bottom:1px solid #eceff2;padding:5px 6px;vertical-align:top;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fff}
+.rp-table tr:nth-child(even) td{background:#fafbfc}
+.rp-mono{font-family:var(--font-mono)}
+.rp-note{font-size:9px;color:#666;margin:0}
+.rp-empty{border:1px dashed #d5dbe0;border-radius:8px;padding:16px;text-align:center;color:#777;font-size:10px}
+.rp-sign{display:grid;grid-template-columns:1.3fr 1.3fr 1fr;gap:22px;padding-top:30px}
+.rp-sign div{border-top:1px solid #1a1a1a;padding-top:5px;font-size:9px;color:#555}
+.rp-foot{display:flex;justify-content:space-between;font-size:8.5px;color:#888;border-top:1px solid #eceff2;padding-top:7px;flex:none}
 /* scan confirmation */
 .ident{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(8,18,28,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fade .18s ease;transition:opacity .35s ease}
 .ident.out{opacity:0}
@@ -481,6 +549,7 @@ button.row:disabled{opacity:.45;cursor:not-allowed}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
 (function(){
 "use strict";
@@ -686,7 +755,7 @@ function toast(msg){const t=$("#toast"); t.textContent=msg; t.hidden=false; clea
 /* ---------- nav + account ---------- */
 const NAV=[["dashboard","Dashboard",I.home],["log","Inspections",I.log],["scan","Scan",I.scan],["slings","Slings",I.sling],["profile","Profile",I.user]];
 function renderNav(route){
-  const base=route.startsWith("sling-")||route.startsWith("edit-")||route==="add-sling"?"slings":route.startsWith("inspect-")?"log":route==="users"||route==="labels"?"profile":route;
+  const base=route.startsWith("sling-")||route.startsWith("edit-")||route==="add-sling"?"slings":route.startsWith("inspect-")||route==="reports"?"log":route==="users"||route==="labels"?"profile":route;
   $("#nav").innerHTML=NAV.map(([r,l,ic])=>`<a href="#${r}" ${base===r?'aria-current="page"':""}>${ic}<span>${l}</span></a>`).join("");
   $("#tabbar").innerHTML=NAV.map(([r,l,ic])=>r==="scan"
     ?`<a href="#scan" class="scan-tab" ${base===r?'aria-current="page"':""}><span class="bubble">${ic}</span><span>${l}</span></a>`
@@ -709,8 +778,11 @@ function vProfile(){
     <div class="seg" id="theme-seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${[["light","Light","Always light"],["dark","Dark","Always dark"],["system","System","Match this device"]].map(([k,l,h])=>`<button data-theme-opt="${k}" aria-pressed="${theme===k}"><b>${l}</b><small>${h}</small></button>`).join("")}</div></section>
   <section class="card" style="padding:6px 0"><div class="rows menu">
     <a class="row" href="#users"><span class="ico">${I.users}</span><span class="row-main"><span class="row-title">Users</span><span class="row-sub">${S.users.length} people · add names and roles</span></span><span class="row-end">${I.chev}</span></a>
+    <a class="row" href="#reports"><span class="ico">${I.log}</span><span class="row-main"><span class="row-title">Reports</span><span class="row-sub">Monthly report and current status, as PDF</span></span><span class="row-end">${I.chev}</span></a>
     <a class="row" href="#labels"><span class="ico">${I.tag}</span><span class="row-main"><span class="row-title">Labels</span><span class="row-sub">${S.slings.length?`Print tags for ${S.slings.length} sling${S.slings.length===1?"":"s"}`:"No slings yet"}</span></span><span class="row-end">${I.chev}</span></a>
   </div></section>
+  ${isAdmin()?`<section class="card" style="display:flex;flex-direction:column;gap:12px"><h2>Reports</h2>
+    <div class="field"><label for="company-name">Company name on reports</label><input id="company-name" value="${esc(S.company||"")}" placeholder="Optional · e.g. Acme Fabrication" maxlength="50" autocomplete="organization"><span class="hint">Shown at the top of every report PDF.</span></div></section>`:""}
   ${isAdmin()?`<section class="card danger-zone"><div><h2>Data on this tablet</h2><p class="muted small" style="margin:4px 0 0">Records are saved on this device. Clearing removes every sling, inspection and user.</p></div><button class="btn btn-ghost" data-reset style="color:var(--err)">Clear all data</button></section>`:""}`;
 }
 let userErr="", userDelArm=null, newRole="user";
@@ -983,10 +1055,10 @@ function vInspect(id){
 let logFilter="all";
 function vLog(){
   const rows=S.inspections.filter(i=>logFilter==="all"||(logFilter==="open"?!i.completedAt:i.result===logFilter)).sort((a,b)=>b.startedAt-a.startedAt);
-  if(!S.inspections.length) return `<div class="page-head"><div><h1>Inspections</h1></div></div>
+  if(!S.inspections.length) return `<div class="page-head"><div><h1>Inspections</h1></div><a class="btn btn-ghost btn-lg" href="#reports">${I.log} Reports</a></div>
   ${emptyState(I.log,"No inspections yet","Each check-out, return and periodic inspection is recorded here with its start and end times.",`<a class="btn btn-primary" href="#scan">${I.scan} Scan a sling</a>`)}`;
   return `
-  <div class="page-head"><div><h1>Inspections</h1><p class="muted">Every scan-to-complete record, newest first.</p></div></div>
+  <div class="page-head"><div><h1>Inspections</h1><p class="muted">Every scan-to-complete record, newest first.</p></div><a class="btn btn-ghost btn-lg" href="#reports">${I.log} Reports</a></div>
   <div class="chips" id="log-chips">${[["all","All"],["open","In progress"],["pass","Passed"],["fail","Failed"]].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${logFilter===k}">${l}</button>`).join("")}</div>
   <div class="table-wrap"><table><thead><tr><th>User</th><th>Sling</th><th>Type</th><th>Started</th><th>Duration</th><th>Inspector</th><th>Result</th></tr></thead><tbody>
   ${rows.map(i=>{const s=sling(i.uid);return `<tr><td><b>${esc(userLabel(i))}</b></td><td><a href="#${i.completedAt?"sling-"+esc(s.uid):"inspect-"+i.id}" class="mono">${esc(s.uid)}</a></td><td>${esc(KINDS[i.kind].label)}</td><td>${fmtDT(i.startedAt)}</td><td>${i.completedAt?dur(i.startedAt,i.completedAt):`<span class="timer" data-start="${i.startedAt}">--:--</span>`}</td><td class="muted">${esc(i.inspector)}</td><td>${resultPill(i)}</td></tr>`}).join("")||`<tr><td colspan="7" class="muted">No inspections match.</td></tr>`}
@@ -1405,6 +1477,245 @@ document.addEventListener("click",e=>{
   printLabels(ids.map(sling));
 });
 
+/* ---------- reports ----------
+   Monthly report for any month, and a Current status report on request.
+   Both are laid out as letter-size pages on screen (the preview), and the PDF is made from those same pages. */
+let repTab="month", repMonth=null, repPdf=null;
+const monthStart=d=>new Date(d.getFullYear(),d.getMonth(),1);
+const addMonths=(d,n)=>new Date(d.getFullYear(),d.getMonth()+n,1);
+const monthName=d=>d.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+const shortDay=t=>new Date(t).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+const tookText=i=>{ if(!i.completedAt) return "—"; const s=Math.max(1,Math.round((i.completedAt-i.startedAt)/1000)); const m=Math.floor(s/60); return m>=60?Math.floor(m/60)+"h "+(m%60)+"m":m+"m "+String(s%60).padStart(2,"0")+"s"; };
+const hrs=ms=>{ const h=ms/HOUR; return h>=100?Math.round(h)+"":h.toFixed(1); };
+const failedItems=i=>{ const s=sling(i.uid); return Object.entries(i.items||{}).filter(([,v])=>v==="fail").map(([k])=>{ const c=s&&CHECKS[s.family]?CHECKS[s.family].find(c=>c[0]===k):null; return c?c[1]:k; }); };
+const rpPill=(l,t)=>`<span class="rp-pill rp-p-${t}">${esc(l)}</span>`;
+const rpResult=i=>!i.completedAt?rpPill("Open","open"):i.result==="pass"?rpPill("Pass","pass"):rpPill("Fail","fail");
+const slingShort=s=>{ if(!s) return "Deleted sling"; const k=(KINDS_ADD[s.kind]||{}).label||FAMILIES[s.family]||"Sling"; const w=s.width&&s.width!=="—"?s.width.replace(/\s+/g,""):""; const l=(s.length||"").replace(/\s+/g,""); return k+(w||l?" · ":"")+[w,l].filter(Boolean).join(" × ")+(s.color?" · "+s.color.toLowerCase():""); };
+const lastRemoval=s=>(s.events||[]).filter(e=>e.type==="removed").sort((a,b)=>b.at-a.at)[0];
+// Time each sling spent checked out between from and to (pre-use sign-off until return starts).
+function useStats(from,to){
+  let total=0, longest=null;
+  S.slings.forEach(s=>{
+    const list=S.inspections.filter(i=>i.uid===s.uid).sort((a,b)=>a.startedAt-b.startedAt);
+    list.forEach((i,ix)=>{
+      if(i.kind!=="pre-use"||i.result!=="pass"||!i.completedAt) return;
+      const ret=list.slice(ix+1).find(r=>r.kind==="return");
+      const a=i.completedAt, b=ret?ret.startedAt:(s.checkout?Date.now():a);
+      const lo=Math.max(a,from), hi=Math.min(b,to);
+      if(hi>lo){ total+=hi-lo; if(!longest||b-a>longest.ms) longest={ms:b-a,uid:s.uid}; }
+    });
+  });
+  return {total,longest};
+}
+function rpHeader(title,sub,metaHTML,small){
+  const icon=$(".rail .brand-mark")?$(".rail .brand-mark").innerHTML:"";
+  return `<div class="rp-head ${small?"small":""}"><div class="rp-brand"><span class="logo">${icon}</span><div><b>${esc(title)}</b><span>${esc(sub)}</span></div></div>${metaHTML?`<div class="rp-meta">${metaHTML}</div>`:""}</div>`;
+}
+const company=()=>String(S.company||"").trim();
+// Build the report content as a list of blocks; tables are split across pages automatically.
+function monthBlocks(m){
+  const from=m.getTime(), to=addMonths(m,1).getTime(), now=Date.now(), isNow=now>=from&&now<to;
+  const ins=S.inspections.filter(i=>i.startedAt>=from&&i.startedAt<to).sort((a,b)=>a.startedAt-b.startedAt);
+  const prev=S.inspections.filter(i=>i.startedAt>=addMonths(m,-1).getTime()&&i.startedAt<from).length;
+  const done=ins.filter(i=>i.completedAt), pass=done.filter(i=>i.result==="pass"), fail=done.filter(i=>i.result==="fail");
+  const use=useStats(from,Math.min(to,now));
+  const usedSlings=new Set(ins.filter(i=>i.kind==="pre-use").map(i=>i.uid)).size;
+  const live=S.slings.filter(s=>s.status!=="removed");
+  const overdue=live.filter(s=>periodic(s).key==="overdue");
+  const diff=ins.length-prev;
+  const blocks=[];
+  blocks.push(`<section><h3 class="rp-h">Summary</h3><div class="rp-kpis">
+    <div class="rp-kpi blue"><span class="l">Inspections</span><span class="v">${ins.length}</span><span class="s">${prev?(diff>=0?"+":"")+diff+" vs last month":"No data last month"}</span></div>
+    <div class="rp-kpi ok"><span class="l">Passed</span><span class="v">${pass.length}</span><span class="s">${done.length?Math.round(pass.length/done.length*100)+"% pass rate":"No results yet"}</span></div>
+    <div class="rp-kpi ${fail.length?"bad":""}"><span class="l">Failed</span><span class="v">${fail.length}</span><span class="s">${new Set(fail.map(i=>i.uid)).size} sling${new Set(fail.map(i=>i.uid)).size===1?"":"s"} affected</span></div>
+    <div class="rp-kpi"><span class="l">Hours in use</span><span class="v">${hrs(use.total)}</span><span class="s">across ${usedSlings} sling${usedSlings===1?"":"s"}</span></div>
+    <div class="rp-kpi ${overdue.length?"bad":""}"><span class="l">Overdue now</span><span class="v">${overdue.length}</span><span class="s">periodic inspection${overdue.length===1?"":"s"}</span></div>
+  </div></section>`);
+  // by week
+  const weeks=[]; let a=new Date(m);
+  while(a.getTime()<to){ const b=new Date(a); b.setDate(b.getDate()+((8-b.getDay())%7||7)); const end=Math.min(b.getTime(),to); weeks.push([a.getTime(),end]); a=new Date(end); }
+  const wk=weeks.map(([x,y])=>{ const l=ins.filter(i=>i.startedAt>=x&&i.startedAt<y); return {x,y,p:l.filter(i=>i.result==="pass").length,f:l.filter(i=>i.result==="fail").length,n:l.length}; });
+  const max=Math.max(1,...wk.map(w=>w.n));
+  const dshort=t=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric"});
+  const kinds=Object.keys(KINDS).map(k=>{ const l=done.filter(i=>i.kind===k); return [k,ins.filter(i=>i.kind===k).length,l.filter(i=>i.result==="pass").length,l.filter(i=>i.result==="fail").length]; });
+  const avg=done.length?done.reduce((s,i)=>s+(i.completedAt-i.startedAt),0)/done.length:0;
+  blocks.push(`<div class="rp-split"><div class="rp-box"><h3 class="rp-h">Inspections by week</h3><div class="rp-bars">${wk.map(w=>`<div class="rp-barrow"><span>${new Date(w.x).getDate()===new Date(w.y-1).getDate()?dshort(w.x):dshort(w.x)+"–"+new Date(w.y-1).getDate()}</span><span class="rp-track"><i class="rp-pass" style="width:${w.p/max*100}%"></i><i class="rp-fail" style="width:${w.f/max*100}%"></i></span><span>${w.n}</span></div>`).join("")}</div>
+    <div class="rp-legend"><span><i class="rp-pass"></i>Passed</span><span><i class="rp-fail"></i>Failed</span></div></div>
+    <div class="rp-box"><h3 class="rp-h">By inspection type</h3>
+    ${kinds.map(([k,n,p,f])=>`<div class="rp-trow"><span>${esc(KINDS[k].label)}${k==="pre-use"?" (check-out)":k==="return"?" (check-in)":""}</span><span><b>${n}</b> &nbsp;${p?rpPill(p+" pass","pass"):""} ${f?rpPill(f+" fail","fail"):""}</span></div>`).join("")}
+    <div class="rp-trow"><span>Average check time</span><b>${done.length?tookText({startedAt:0,completedAt:avg}):"—"}</b></div>
+    <div class="rp-trow"><span>Longest time out</span><span><b>${use.longest?Math.floor(use.longest.ms/HOUR)+"h "+Math.round(use.longest.ms%HOUR/MIN)+"m":"—"}</b>${use.longest?` <span class="rp-mono">${esc(use.longest.uid)}</span>`:""}</span></div></div></div>`);
+  // failures
+  if(fail.length){
+    fail.forEach((i,ix)=>{ const s=sling(i.uid); const items=failedItems(i);
+      const out=s&&s.status==="removed"?rpPill("Out of service","fail"):rpPill("Returned to service","open");
+      const card=`<div class="rp-fcard"><span class="t"><span class="rp-mono">${esc(i.uid)}</span> · ${esc(slingShort(s))}</span>${out}
+        <span class="d">${esc(KINDS[i.kind].label)} · ${esc(shortDay(i.startedAt))}, ${esc(fmtTime(i.startedAt))}${i.user?" · User "+esc(i.user):""} · Inspector ${esc(i.inspector)}</span><span></span>
+        <span class="items">${items.length?`Failed: ${items.map(x=>`<b>${esc(x)}</b>`).join(", ")}.`:""}${i.notes?` Note: “${esc(i.notes)}”`:""}</span></div>`;
+      blocks.push(ix?card:`<section><h3 class="rp-h">Failed inspections <span class="n">${fail.length}</span></h3>${card}</section>`);
+    });
+  }
+  blocks.push(statusBlock(isNow?"Sling status now":"Sling status today ("+fmtDate(now)+")"));
+  // all inspections
+  blocks.push({title:`All inspections <span class="n">${ins.length}</span>`,cols:[["Date",90],["Time",58],["Tag ID",82],["Sling",null],["Type",60],["User",84],["Inspector",84],["Took",56],["Result",50]],
+    rows:ins.map(i=>`<td>${esc(shortDay(i.startedAt))}</td><td>${esc(fmtTime(i.startedAt))}</td><td class="rp-mono">${esc(i.uid)}</td><td>${esc(slingShort(sling(i.uid)))}</td><td>${esc(KINDS[i.kind].label)}</td><td>${i.user?esc(i.user):'<span style="color:#999">—</span>'}</td><td>${esc(i.inspector)}</td><td>${esc(tookText(i))}</td><td>${rpResult(i)}</td>`),
+    empty:"No inspections were recorded in this month."});
+  blocks.push(`<section><h3 class="rp-h">Supervisor review</h3><p class="rp-note">I have reviewed this month's sling inspections and the actions taken on failed slings.</p><div class="rp-sign"><div>Name</div><div>Signature</div><div>Date</div></div></section>`);
+  return blocks;
+}
+function statusBlock(title){
+  const live=S.slings.filter(s=>s.status!=="removed");
+  const out=S.slings.filter(s=>s.status==="removed");
+  const due=live.map(s=>({s,p:periodic(s)})).filter(x=>x.p.key!=="ok").sort((a,b)=>a.p.due-b.p.due);
+  const co=live.filter(s=>s.checkout).sort((a,b)=>a.checkout.since-b.checkout.since);
+  const list=(arr,fn)=>arr.length?arr.slice(0,6).map(fn).join("")+(arr.length>6?`<div class="none">+${arr.length-6} more</div>`:""):`<div class="none">None</div>`;
+  return `<section><h3 class="rp-h">${esc(title)}</h3><div class="rp-status">
+    <div class="rp-st"><h4><i style="background:#B00020"></i>Out of service · ${out.length}</h4>${list(out,s=>{const e=lastRemoval(s);return `<div><b class="rp-mono">${esc(s.uid)}</b><span>${esc(e&&e.note?e.note:"Failed inspection").slice(0,28)}</span></div>`;})}</div>
+    <div class="rp-st"><h4><i style="background:#F5C518"></i>Overdue / due soon · ${due.length}</h4>${list(due,x=>{const d=Math.round((x.p.due-Date.now())/DAY);return `<div><b class="rp-mono">${esc(x.s.uid)}</b><span>${d<0?"Overdue "+(-d)+" day"+(d===-1?"":"s"):"Due "+new Date(x.p.due).toLocaleDateString("en-US",{month:"short",day:"numeric"})}</span></div>`;})}</div>
+    <div class="rp-st"><h4><i style="background:#4A6741"></i>Checked out now · ${co.length}</h4>${list(co,s=>`<div><b class="rp-mono">${esc(s.uid)}</b><span>${esc(s.checkout.user)} · ${Math.floor((Date.now()-s.checkout.since)/HOUR)}h</span></div>`)}</div>
+  </div></section>`;
+}
+function statusBlocks(){
+  const now=Date.now(), from=monthStart(new Date()).getTime();
+  const live=S.slings.filter(s=>s.status!=="removed"), out=S.slings.filter(s=>s.status==="removed");
+  const co=live.filter(s=>s.checkout), over=live.filter(s=>periodic(s).key==="overdue"), soon=live.filter(s=>periodic(s).key==="due");
+  const open=S.inspections.filter(i=>!i.completedAt);
+  const mtd=S.inspections.filter(i=>i.startedAt>=from), mf=mtd.filter(i=>i.result==="fail").length, mp=mtd.filter(i=>i.result==="pass").length;
+  const blocks=[];
+  blocks.push(`<section><h3 class="rp-h">At a glance</h3><div class="rp-kpis">
+    <div class="rp-kpi blue"><span class="l">Slings</span><span class="v">${S.slings.length}</span><span class="s">${live.length} in service</span></div>
+    <div class="rp-kpi ok"><span class="l">Checked out</span><span class="v">${co.length}</span><span class="s">${co.filter(longUse).length} over ${LONG_USE_HOURS} h</span></div>
+    <div class="rp-kpi ${out.length?"bad":""}"><span class="l">Out of service</span><span class="v">${out.length}</span><span class="s">tagged out</span></div>
+    <div class="rp-kpi ${over.length?"bad":soon.length?"warn":""}"><span class="l">Overdue</span><span class="v">${over.length}</span><span class="s">${soon.length} due in ${DUE_SOON_DAYS} days</span></div>
+    <div class="rp-kpi"><span class="l">This month</span><span class="v">${mtd.length}</span><span class="s">${mp} pass · ${mf} fail</span></div>
+  </div></section>`);
+  const tbl=(title,cols,rows,empty)=>({title,cols,rows,empty});
+  blocks.push(tbl(`Checked out now <span class="n">${co.length}</span>`,[["Tag ID",86],["Sling",null],["User",100],["Since",110],["Time out",70],["",70]],
+    co.sort((a,b)=>a.checkout.since-b.checkout.since).map(s=>`<td class="rp-mono">${esc(s.uid)}</td><td>${esc(slingShort(s))}</td><td>${esc(s.checkout.user)}</td><td>${esc(fmtDT(s.checkout.since))}</td><td>${esc(dur(s.checkout.since,now))}</td><td>${longUse(s)?rpPill(LONG_USE_HOURS+"h+","warn"):""}</td>`),"No slings are checked out."));
+  blocks.push(tbl(`Inspections in progress <span class="n">${open.length}</span>`,[["Tag ID",86],["Type",70],["User",110],["Inspector",110],["Started",null]],
+    open.map(i=>`<td class="rp-mono">${esc(i.uid)}</td><td>${esc(KINDS[i.kind].label)}</td><td>${esc(i.user||"—")}</td><td>${esc(i.inspector)}</td><td>${esc(fmtDT(i.startedAt))} · ${esc(dur(i.startedAt,now))} ago</td>`),"No inspections are in progress."));
+  blocks.push(tbl(`Out of service <span class="n">${out.length}</span>`,[["Tag ID",86],["Sling",null],["Since",90],["Reason",200]],
+    out.map(s=>{const e=lastRemoval(s); const f=S.inspections.filter(i=>i.uid===s.uid&&i.result==="fail").sort((a,b)=>b.completedAt-a.completedAt)[0]; const at=e?e.at:f?f.completedAt:null;
+      return `<td class="rp-mono">${esc(s.uid)}</td><td>${esc(slingShort(s))}</td><td>${at?esc(fmtDate(at)):"—"}</td><td>${esc(e&&e.note?e.note:f?"Failed "+KINDS[f.kind].label.toLowerCase()+" inspection":"—")}</td>`;}),"No slings are out of service."));
+  blocks.push(tbl(`Periodic inspections overdue or due soon <span class="n">${over.length+soon.length}</span>`,[["Tag ID",86],["Sling",null],["Due",90],["Status",120]],
+    [...over,...soon].sort((a,b)=>periodic(a).due-periodic(b).due).map(s=>{const p=periodic(s);return `<td class="rp-mono">${esc(s.uid)}</td><td>${esc(slingShort(s))}</td><td>${esc(fmtDate(p.due))}</td><td>${p.key==="overdue"?rpPill(dueText(p).replace("Periodic ",""),"fail"):rpPill(dueText(p).replace("Periodic ",""),"warn")}</td>`;}),"Every sling is up to date."));
+  blocks.push(tbl(`All slings <span class="n">${S.slings.length}</span>`,[["Tag ID",86],["Sling",null],["Location",110],["Status",90],["Last inspected",92],["Next periodic",86]],
+    S.slings.slice().sort((a,b)=>a.uid.localeCompare(b.uid)).map(s=>{const st=status(s); const last=S.inspections.filter(i=>i.uid===s.uid&&i.completedAt).sort((a,b)=>b.completedAt-a.completedAt)[0];
+      const tone=st.key==="removed"||st.key==="overdue"?"fail":st.key==="due"||st.label.includes("24")?"warn":st.key==="inuse"?"pass":st.key==="ok"?"open":"neutral";
+      return `<td class="rp-mono">${esc(s.uid)}</td><td>${esc(slingShort(s))}</td><td>${esc(s.loc||"—")}${s.hook?" · Hook "+esc(s.hook):""}</td><td>${rpPill(st.label,tone)}</td><td>${last?esc(fmtDate(last.completedAt)):"—"}</td><td>${s.status==="removed"?"—":esc(fmtDate(periodic(s).due))}</td>`;}),"No slings yet."));
+  return blocks;
+}
+// Lay blocks out on letter pages. Each page: header, body, footer. Tables continue on the next page with their header row.
+function layoutReport(stage,kind){
+  stage.innerHTML="";
+  const m=repMonth, now=Date.now();
+  const title=kind==="month"?"Monthly inspection report":"Sling status report";
+  const sub=(company()?company()+" · ":"")+"Sling inspections";
+  const meta=kind==="month"
+    ?`<div class="wk">${esc(monthName(m))}</div>${esc(new Date(m).toLocaleDateString("en-US",{month:"short",day:"numeric"}))} – ${esc(new Date(addMonths(m,1).getTime()-1).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}))}<br>Prepared by ${esc(S.inspector)} · ${esc(fmtDate(now))}, ${esc(fmtTime(now))}`
+    :`<div class="wk">As of ${esc(fmtDate(now))}</div>${esc(fmtTime(now))} · ${esc(new Date(now).toLocaleDateString("en-US",{weekday:"long"}))}<br>Prepared by ${esc(S.inspector)}`;
+  const footL=kind==="month"?`Inspections · Monthly report · ${monthName(m)}`:`Inspections · Status report · ${fmtDate(now)}, ${fmtTime(now)}`;
+  const pages=[];
+  const newPage=()=>{ const p=document.createElement("div"); p.className="rp-page";
+    p.innerHTML=(pages.length?rpHeader(title,(kind==="month"?monthName(m):"As of "+fmtDate(now)+", "+fmtTime(now))+(company()?" · "+company():""),"",true):rpHeader(title,sub,meta))+`<div class="rp-body"></div><div class="rp-foot"><span>${esc(footL)}</span><span class="pg"></span></div>`;
+    stage.appendChild(p); pages.push(p); return p.querySelector(".rp-body"); };
+  let body=newPage();
+  const fits=()=>body.scrollHeight<=body.clientHeight+1;
+  const blocks=kind==="month"?monthBlocks(m):statusBlocks();
+  blocks.forEach(b=>{
+    if(typeof b==="string"){
+      body.insertAdjacentHTML("beforeend",b);
+      if(!fits()&&body.children.length>1){ body.lastElementChild.remove(); body=newPage(); body.insertAdjacentHTML("beforeend",b); }
+      return;
+    }
+    // table block
+    const colgroup=`<colgroup>${b.cols.map(([,w])=>`<col${w?` style="width:${w}px"`:""}>`).join("")}</colgroup>`;
+    const thead=`<thead><tr>${b.cols.map(([l])=>`<th>${esc(l)}</th>`).join("")}</tr></thead>`;
+    const start=(cont)=>{ const sec=document.createElement("section"); sec.innerHTML=`<h3 class="rp-h">${b.title}${cont?' <span class="n">continued</span>':""}</h3>`+(b.rows.length?`<table class="rp-table">${colgroup}${thead}<tbody></tbody></table>`:`<div class="rp-empty">${esc(b.empty)}</div>`); body.appendChild(sec); return sec; };
+    let sec=start(false);
+    if(!fits()&&body.children.length>1){ sec.remove(); body=newPage(); sec=start(false); }
+    if(!b.rows.length) return;
+    let tb=sec.querySelector("tbody"), n=0;
+    b.rows.forEach(r=>{
+      const tr=document.createElement("tr"); tr.innerHTML=r; tb.appendChild(tr); n++;
+      if(!fits()){ tr.remove(); n--; if(!n){ sec.remove(); } body=newPage(); sec=start(n>0); tb=sec.querySelector("tbody"); tb.appendChild(tr); n=1; }
+    });
+  });
+  pages.forEach((p,ix)=>{ p.querySelector(".pg").textContent=`Page ${ix+1} of ${pages.length}`; });
+  return pages;
+}
+function fitReport(){
+  const stage=$("#rep-stage"), sc=$("#rep-scale"); if(!stage||!sc) return;
+  const w=stage.clientWidth-32, k=Math.min(1,w/816);
+  sc.style.transform=`scale(${k})`; sc.style.height=""; const h=sc.scrollHeight;
+  stage.style.height=(h*k+32)+"px";
+}
+function buildReport(){
+  const sc=$("#rep-scale"); if(!sc) return;
+  layoutReport(sc,repTab); fitReport();
+}
+window.addEventListener("resize",()=>{ if(route==="reports") fitReport(); });
+function vReports(){
+  if(!repMonth) repMonth=monthStart(new Date());
+  const cur=monthStart(new Date()), atLatest=repMonth.getTime()>=cur.getTime();
+  const firstIns=S.inspections.length?Math.min(...S.inspections.map(i=>i.startedAt)):Date.now();
+  const atFirst=repMonth.getTime()<=monthStart(new Date(Math.min(firstIns,...S.slings.map(s=>s.commissionedAt||Date.now())))).getTime();
+  const name=repTab==="month"?`${monthName(repMonth)} report`:"current status";
+  return `
+  <a class="back" href="#log">${I.back} Inspections</a>
+  <div class="page-head"><div><h1>Reports</h1><p class="muted">Preview a monthly report or the current status, then make a PDF to print or share.</p></div></div>
+  <div class="seg" id="rep-tabs" style="grid-template-columns:repeat(2,minmax(0,1fr));max-width:520px">
+    <button data-rep-tab="month" aria-pressed="${repTab==="month"}"><b>Monthly report</b><small>Any month, with sign-off</small></button>
+    <button data-rep-tab="status" aria-pressed="${repTab==="status"}"><b>Current status</b><small>Right now, on request</small></button></div>
+  <div class="rep-bar">
+    ${repTab==="month"?`<div class="month-pick"><button data-rep-month="-1" aria-label="Previous month" ${atFirst?"disabled":""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><b>${esc(monthName(repMonth))}</b><button data-rep-month="1" aria-label="Next month" ${atLatest?"disabled":""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button></div>`
+      :`<span class="muted small">Shows everything as of the moment you open it. <button class="linkbtn" id="rep-refresh">Refresh</button></span>`}
+    <div class="rep-actions">${repPdf?`<button class="btn btn-primary btn-lg" id="rep-share">${I.download} ${isAppleTouch()?"Share or print PDF":"Open PDF"}</button><button class="btn btn-ghost btn-lg" id="rep-make">Make again</button>`
+      :`<button class="btn btn-primary btn-lg" id="rep-make">${I.download} Make PDF</button>`}</div>
+  </div>
+  ${repPdf?`<div class="banner info">${I.info}<div><b>PDF ready</b> · ${esc(repPdf.name)}<br>${isAppleTouch()?"Tap Share or print PDF, then choose Print to pick a printer, or Save to Files.":"Open it to print or save."}</div></div>`:""}
+  <div class="rep-stage" id="rep-stage" aria-label="Preview of the ${esc(name)}"><div class="rep-scale" id="rep-scale"></div></div>`;
+}
+async function makeReportPdf(){
+  if(!window.jspdf||!window.html2canvas){ toast("The PDF tools haven't loaded. Connect to the internet once and try again."); return; }
+  const sc=$("#rep-scale"); if(!sc) return;
+  const busy=document.createElement("div"); busy.className="rep-busy"; busy.innerHTML="<span>Making PDF…</span>"; document.body.appendChild(busy);
+  const keepT=sc.style.transform, y=window.scrollY; sc.style.transform="none"; window.scrollTo(0,0);
+  try{
+    try{ await document.fonts.ready; }catch(e){}
+    const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:"in",format:"letter",compress:true});
+    const pages=[...sc.querySelectorAll(".rp-page")];
+    for(let ix=0;ix<pages.length;ix++){
+      const pg=pages[ix]; const shadow=pg.style.boxShadow; pg.style.boxShadow="none";
+      const cv=await html2canvas(pg,{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false,scrollX:0,scrollY:0,windowWidth:Math.max(document.documentElement.clientWidth,900)});
+      pg.style.boxShadow=shadow;
+      if(ix) doc.addPage();
+      doc.addImage(cv.toDataURL("image/jpeg",0.92),"JPEG",0,0,8.5,11);
+    }
+    const name=repTab==="month"?`sling-report-${repMonth.getFullYear()}-${String(repMonth.getMonth()+1).padStart(2,"0")}.pdf`:`sling-status-${isoDay(Date.now())}.pdf`;
+    repPdf={blob:doc.output("blob"),name};
+  }catch(err){ toast("Couldn't make the PDF. Try again."); repPdf=null; }
+  finally{ sc.style.transform=keepT; busy.remove(); }
+  keepScroll(render); window.scrollTo(0,y);
+}
+async function shareReportPdf(){
+  if(!repPdf) return;
+  const file=new File([repPdf.blob],repPdf.name,{type:"application/pdf"});
+  if(inPreview()){ let dl=null; try{ dl=await window.claude.use("downloads"); }catch(e){}
+    if(dl){ try{ await dl.save({filename:repPdf.name,data:repPdf.blob}); toast("PDF saved."); }catch(err){ if(!err||err.code!=="declined") toast("Saving isn't available here."); } } else toast("Open the installed app to save PDFs.");
+    return; }
+  if(isAppleTouch()&&navigator.canShare&&navigator.canShare({files:[file]})){ navigator.share({files:[file],title:repPdf.name}).catch(err=>{ if(err&&err.name!=="AbortError") openPdf(repPdf.blob); }); return; }
+  openPdf(repPdf.blob);
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest&&e.target.closest("[data-rep-tab],[data-rep-month],#rep-make,#rep-share,#rep-refresh"); if(!t) return;
+  if(t.dataset.repTab){ if(repTab!==t.dataset.repTab){ repTab=t.dataset.repTab; repPdf=null; keepScroll(render); } return; }
+  if(t.dataset.repMonth){ repMonth=addMonths(repMonth,+t.dataset.repMonth); repPdf=null; keepScroll(render); return; }
+  if(t.id==="rep-refresh"){ repPdf=null; keepScroll(render); toast("Updated"); return; }
+  if(t.id==="rep-make"){ repPdf=null; makeReportPdf(); return; }
+  if(t.id==="rep-share"){ shareReportPdf(); return; }
+});
+
 /* ---------- router ---------- */
 let route="";
 function render(){
@@ -1420,6 +1731,7 @@ function render(){
   else if(route==="labels"){ v.innerHTML=vLabels(); if(S.slings.length) setupDownload(); }
   else if(route==="profile") v.innerHTML=vProfile();
   else if(route==="users") v.innerHTML=vUsers();
+  else if(route==="reports"){ v.innerHTML=vReports(); buildReport(); }
   else if(route.startsWith("sling-")){ v.innerHTML=vSling(route.slice(6)); if(infoOpen){ const s=sling(route.slice(6)); if(s) setupDownload("dl-one",()=>({filename:`label-${s.uid}.html`,data:printableSheet([s])})); } }
   else if(route.startsWith("edit-")) v.innerHTML=vEditSling(route.slice(5));
   else if(route.startsWith("inspect-")) v.innerHTML=vInspect(route.slice(8));
@@ -1479,6 +1791,7 @@ document.addEventListener("change",e=>{
   if(sel){ S.inspector=sel.value; save(); render(); toast(`Signed in as ${S.inspector} · ${ROLES[me().role]}`); return; }
   if(e.target.dataset&&e.target.dataset.userRole){ const u=S.users.find(x=>x.name===e.target.dataset.userRole); if(u&&isAdmin()&&u.name!==S.inspector){ u.role=e.target.value; save(); toast(`${u.name} is now ${ROLES[u.role]}`); keepScroll(render); } return; }
   if(e.target.id==="new-role"){ newRole=e.target.value; }
+  if(e.target.id==="company-name"&&isAdmin()){ S.company=e.target.value.replace(/[<>]/g,"").trim().slice(0,50); e.target.value=S.company; save(); toast(S.company?"Company name saved":"Company name removed"); }
   if(e.target.id==="user-field"){ startUser=e.target.value; if(startUser&&startErr){ startErr=""; keepScroll(render); } }
   if(e.target.id==="pair-box"){ draft.pair=e.target.checked; render(); }
   if(e.target.id==="twin-box"){ editTwin=e.target.checked; }
